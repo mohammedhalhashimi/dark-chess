@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Dark Chess</title>
 
   <style>
@@ -17,7 +18,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #10131b;
+      background:
+        radial-gradient(circle at top, #202a40 0%, #10131b 55%);
       color: white;
       font-family: Arial, sans-serif;
       padding: 20px;
@@ -25,34 +27,35 @@
 
     .container {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       text-align: center;
     }
 
     .logo {
-      font-size: 42px;
+      font-size: 48px;
       margin-bottom: 8px;
     }
 
     h1 {
-      font-size: 30px;
-      letter-spacing: 3px;
+      font-size: 32px;
+      letter-spacing: 4px;
       margin: 0;
     }
 
     .subtitle {
       color: #858da0;
-      font-size: 12px;
-      letter-spacing: 3px;
+      font-size: 11px;
+      letter-spacing: 4px;
       margin-top: 12px;
-      margin-bottom: 40px;
+      margin-bottom: 38px;
     }
 
     .panel {
-      background: #1b2030;
-      border: 1px solid #2b3245;
-      border-radius: 16px;
-      padding: 32px 24px;
+      background: rgba(27, 32, 48, 0.96);
+      border: 1px solid #303950;
+      border-radius: 18px;
+      padding: 32px 25px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.3);
     }
 
     h2 {
@@ -64,6 +67,7 @@
       color: #a4adbf;
       line-height: 1.6;
       margin-bottom: 28px;
+      font-size: 14px;
     }
 
     button {
@@ -90,7 +94,7 @@
       transform: none;
     }
 
-    #googleButton {
+    .google-button {
       display: flex;
       justify-content: center;
       align-items: center;
@@ -98,15 +102,55 @@
     }
 
     .googleG {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: bold;
       color: #4285F4;
     }
 
-    #status {
-      color: #ff8585;
+    input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 9px;
+      border: 1px solid #3b455d;
+      background: #10131b;
+      color: white;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus {
+      border-color: #7898ed;
+    }
+
+    input::placeholder {
+      color: #737e93;
+    }
+
+    .secondary-button {
+      background: #30394e;
+      color: white;
+      margin-top: 12px;
+    }
+
+    .secondary-button:hover {
+      background: #414e69;
+    }
+
+    #status,
+    #profileStatus {
       font-size: 13px;
-      margin-top: 18px;
+      margin-top: 17px;
+      line-height: 1.5;
+    }
+
+    #status,
+    .error {
+      color: #ff8585;
+    }
+
+    .success {
+      color: #75d69a;
     }
 
     #account {
@@ -114,21 +158,35 @@
     }
 
     #avatar {
-      width: 65px;
-      height: 65px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
-      margin-bottom: 12px;
+      border: 3px solid #566b96;
+      object-fit: cover;
+      margin-bottom: 15px;
     }
 
-    #userName {
-      color: white;
-      font-size: 20px;
+    .field-label {
+      display: block;
+      text-align: left;
+      color: #c5ccda;
+      font-size: 13px;
+      margin-bottom: 9px;
     }
 
-    #signOut {
-      margin-top: 24px;
-      background: #30394e;
-      color: white;
+    .account-email {
+      color: #8490a6;
+      font-size: 12px;
+      margin-top: -15px;
+      margin-bottom: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    .hint {
+      color: #7d8aa2;
+      font-size: 11px;
+      margin-top: -5px;
+      margin-bottom: 17px;
     }
 
     footer {
@@ -136,6 +194,16 @@
       font-size: 11px;
       margin-top: 28px;
       letter-spacing: 2px;
+    }
+
+    @media (max-width: 450px) {
+      .panel {
+        padding: 27px 19px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
     }
   </style>
 </head>
@@ -145,10 +213,17 @@
   <main class="container">
 
     <div class="logo">♟</div>
+
     <h1>DARK CHESS</h1>
-    <div class="subtitle">PLAY. THINK. CONQUER.</div>
+
+    <div class="subtitle">
+      PLAY. THINK. CONQUER.
+    </div>
+
+    <!-- LOGIN PAGE -->
 
     <section class="panel" id="login">
+
       <h2>Welcome back</h2>
 
       <p class="description">
@@ -156,29 +231,72 @@
         Your next game is waiting.
       </p>
 
-      <button id="googleButton">
+      <button class="google-button" id="googleButton">
         <span class="googleG">G</span>
         Continue with Google
       </button>
 
       <p id="status"></p>
+
     </section>
+
+
+    <!-- ACCOUNT PAGE -->
 
     <section class="panel" id="account">
+
       <img id="avatar" alt="Profile picture">
+
       <h2 id="userName">Welcome!</h2>
+
+      <p class="account-email" id="userEmail"></p>
+
       <p class="description">
-        You're signed in. Your next chess game is waiting.
+        Choose the username other players will see
+        when you join a chess room.
       </p>
 
-      <button id="signOut">Sign out</button>
+      <label class="field-label" for="username">
+        Your chess username
+      </label>
+
+      <input
+        id="username"
+        type="text"
+        maxlength="20"
+        minlength="3"
+        placeholder="Enter your username"
+        autocomplete="nickname"
+      >
+
+      <p class="hint">
+        3–20 characters. Letters, numbers, spaces,
+        underscores and hyphens.
+      </p>
+
+      <button id="saveUsername">
+        Save username
+      </button>
+
+      <p id="profileStatus"></p>
+
+      <button class="secondary-button" id="signOut">
+        Sign out
+      </button>
+
     </section>
 
-    <footer>DARK CHESS · ONLINE</footer>
+    <footer>
+      DARK CHESS · ONLINE
+    </footer>
 
   </main>
 
+
+  <!-- FIREBASE -->
+
   <script type="module">
+
     import { initializeApp }
       from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
@@ -187,8 +305,12 @@
       GoogleAuthProvider,
       signInWithPopup,
       onAuthStateChanged,
-      signOut
+      signOut,
+      updateProfile
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+
+    // FIREBASE CONFIGURATION
 
     const firebaseConfig = {
       apiKey: "AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
@@ -201,55 +323,243 @@
       measurementId: "G-6854WCXEFW"
     };
 
+
+    // INITIALIZE FIREBASE
+
     const app = initializeApp(firebaseConfig);
+
     const auth = getAuth(app);
+
     const provider = new GoogleAuthProvider();
 
+
+    // PAGE ELEMENTS
+
     const login = document.getElementById("login");
+
     const account = document.getElementById("account");
+
     const googleButton = document.getElementById("googleButton");
+
     const signOutButton = document.getElementById("signOut");
-    const status = document.getElementById("status");
+
+    const saveUsernameButton =
+      document.getElementById("saveUsername");
+
+    const usernameInput =
+      document.getElementById("username");
+
+    const status =
+      document.getElementById("status");
+
+    const profileStatus =
+      document.getElementById("profileStatus");
+
+    const avatar =
+      document.getElementById("avatar");
+
+    const userName =
+      document.getElementById("userName");
+
+    const userEmail =
+      document.getElementById("userEmail");
+
+
+    // GOOGLE SIGN-IN SETTINGS
 
     provider.setCustomParameters({
       prompt: "select_account"
     });
 
+
+    // GOOGLE SIGN-IN
+
     googleButton.addEventListener("click", async () => {
+
       googleButton.disabled = true;
+
       status.textContent = "Signing you in...";
 
       try {
+
         await signInWithPopup(auth, provider);
+
       } catch (error) {
+
         console.error(error);
+
         status.textContent =
           error.message || "Sign-in failed. Please try again.";
+
       } finally {
+
         googleButton.disabled = false;
+
       }
+
     });
+
+
+    // SAVE CHESS USERNAME
+
+    saveUsernameButton.addEventListener("click", async () => {
+
+      const user = auth.currentUser;
+
+      if (!user) {
+        profileStatus.textContent = "Please sign in first.";
+        profileStatus.className = "error";
+        return;
+      }
+
+      const name = usernameInput.value.trim();
+
+      // Validate username
+
+      if (name.length < 3 || name.length > 20) {
+
+        profileStatus.textContent =
+          "Username must be between 3 and 20 characters.";
+
+        profileStatus.className = "error";
+
+        return;
+
+      }
+
+      if (!/^[a-zA-Z0-9 _-]+$/.test(name)) {
+
+        profileStatus.textContent =
+          "Use only letters, numbers, spaces, underscores or hyphens.";
+
+        profileStatus.className = "error";
+
+        return;
+
+      }
+
+      saveUsernameButton.disabled = true;
+
+      profileStatus.textContent = "Saving username...";
+
+      profileStatus.className = "";
+
+      try {
+
+        await updateProfile(user, {
+          displayName: name
+        });
+
+        userName.textContent = "Welcome, " + name + "!";
+
+        profileStatus.textContent =
+          "Your chess username has been saved!";
+
+        profileStatus.className = "success";
+
+      } catch (error) {
+
+        console.error(error);
+
+        profileStatus.textContent =
+          error.message || "Could not save username.";
+
+        profileStatus.className = "error";
+
+      } finally {
+
+        saveUsernameButton.disabled = false;
+
+      }
+
+    });
+
+
+    // SIGN OUT
 
     signOutButton.addEventListener("click", async () => {
-      await signOut(auth);
+
+      signOutButton.disabled = true;
+
+      try {
+
+        await signOut(auth);
+
+      } catch (error) {
+
+        console.error(error);
+
+        profileStatus.textContent =
+          "Could not sign out. Please try again.";
+
+        profileStatus.className = "error";
+
+      } finally {
+
+        signOutButton.disabled = false;
+
+      }
+
     });
+
+
+    // CHECK LOGIN STATUS
 
     onAuthStateChanged(auth, (user) => {
+
       if (user) {
+
+        // Show account page
+
         login.style.display = "none";
+
         account.style.display = "block";
 
-        document.getElementById("userName").textContent =
-          "Welcome, " + (user.displayName || "Player") + "!";
+        // Display saved username
 
-        document.getElementById("avatar").src =
-          user.photoURL || "";
+        const name = user.displayName || "";
+
+        usernameInput.value = name;
+
+        userName.textContent =
+          name ? "Welcome, " + name + "!" : "Welcome!";
+
+        // Display Google account information
+
+        userEmail.textContent = user.email || "";
+
+        if (user.photoURL) {
+
+          avatar.src = user.photoURL;
+
+          avatar.style.display = "inline-block";
+
+        } else {
+
+          avatar.style.display = "none";
+
+        }
+
+        profileStatus.textContent = "";
+
+        profileStatus.className = "";
+
       } else {
+
+        // Show login page
+
         login.style.display = "block";
+
         account.style.display = "none";
+
         status.textContent = "";
+
+        usernameInput.value = "";
+
       }
+
     });
+
   </script>
 
 </body>
