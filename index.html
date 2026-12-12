@@ -2,565 +2,768 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Chess</title>
 
-  <title>Dark Chess</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at top, #202a40 0%, #10131b 55%);
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 430px;
-      text-align: center;
-    }
-
-    .logo {
-      font-size: 48px;
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      font-size: 32px;
-      letter-spacing: 4px;
-      margin: 0;
-    }
-
-    .subtitle {
-      color: #858da0;
-      font-size: 11px;
-      letter-spacing: 4px;
-      margin-top: 12px;
-      margin-bottom: 38px;
-    }
-
-    .panel {
-      background: rgba(27, 32, 48, 0.96);
-      border: 1px solid #303950;
-      border-radius: 18px;
-      padding: 32px 25px;
-      box-shadow: 0 15px 50px rgba(0,0,0,0.3);
-    }
-
-    h2 {
-      margin-top: 0;
-      font-size: 25px;
-    }
-
-    .description {
-      color: #a4adbf;
-      line-height: 1.6;
-      margin-bottom: 28px;
-      font-size: 14px;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 9px;
-      background: white;
-      color: #222;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    button:hover {
-      background: #e5e7eb;
-      transform: translateY(-2px);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-      transform: none;
-    }
-
-    .google-button {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .googleG {
-      font-size: 21px;
-      font-weight: bold;
-      color: #4285F4;
-    }
-
-    input {
-      width: 100%;
-      padding: 15px;
-      border-radius: 9px;
-      border: 1px solid #3b455d;
-      background: #10131b;
-      color: white;
-      font-size: 15px;
-      outline: none;
-      margin-bottom: 12px;
-    }
-
-    input:focus {
-      border-color: #7898ed;
-    }
-
-    input::placeholder {
-      color: #737e93;
-    }
-
-    .secondary-button {
-      background: #30394e;
-      color: white;
-      margin-top: 12px;
-    }
-
-    .secondary-button:hover {
-      background: #414e69;
-    }
-
-    #status,
-    #profileStatus {
-      font-size: 13px;
-      margin-top: 17px;
-      line-height: 1.5;
-    }
-
-    #status,
-    .error {
-      color: #ff8585;
-    }
-
-    .success {
-      color: #75d69a;
-    }
-
-    #account {
-      display: none;
-    }
-
-    #avatar {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      border: 3px solid #566b96;
-      object-fit: cover;
-      margin-bottom: 15px;
-    }
-
-    .field-label {
-      display: block;
-      text-align: left;
-      color: #c5ccda;
-      font-size: 13px;
-      margin-bottom: 9px;
-    }
-
-    .account-email {
-      color: #8490a6;
-      font-size: 12px;
-      margin-top: -15px;
-      margin-bottom: 25px;
-      overflow-wrap: anywhere;
-    }
-
-    .hint {
-      color: #7d8aa2;
-      font-size: 11px;
-      margin-top: -5px;
-      margin-bottom: 17px;
-    }
-
-    footer {
-      color: #606a7e;
-      font-size: 11px;
-      margin-top: 28px;
-      letter-spacing: 2px;
-    }
-
-    @media (max-width: 450px) {
-      .panel {
-        padding: 27px 19px;
-      }
-
-      h1 {
-        font-size: 28px;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#10131b;color:#fff;
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px}
+button:disabled{opacity:.5;cursor:wait}
+input{
+  width:100%;padding:13px;border-radius:9px;
+  border:1px solid #39445b;background:#10131b;
+  color:white;outline:none;margin:8px 0;
+}
+input:focus{border-color:#7898ed}
+button.primary{background:#fff;color:#161a24;font-weight:bold}
+button.secondary{background:#30394e;color:white}
+button.danger{background:#542d3a;color:#fff}
+button.accept{background:#245d45;color:#fff}
+button.reject{background:#49303a;color:#fff}
+button:hover{filter:brightness(1.12)}
+.hidden{display:none!important}
+.muted{color:#929db2}
+.small{font-size:12px}
+.error{color:#ff8585}
+.success{color:#75d69a}
+header{
+  height:75px;border-bottom:1px solid #283044;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 6%;background:#151a26;
+}
+.brand{font-size:23px;font-weight:bold;letter-spacing:3px}
+.brand span{color:#829be0}
+main{max-width:1050px;margin:35px auto;padding:0 18px}
+.panel{
+  background:#1b2130;border:1px solid #303950;
+  border-radius:15px;padding:23px;margin-bottom:20px;
+}
+h1,h2,h3{margin-top:0}
+h1{font-size:27px}
+h2{font-size:20px}
+h3{font-size:16px}
+button:focus-visible,input:focus-visible{
+  outline:2px solid #91aaff;outline-offset:2px
+}
+#login{
+  max-width:430px;margin:90px auto;text-align:center
+}
+.logo{font-size:52px}
+#login h1{letter-spacing:4px}
+.google{background:white;color:#222;width:100%;font-weight:bold}
+.profile-head{
+  display:flex;align-items:center;gap:18px;
+  flex-wrap:wrap
+}
+.avatar{
+  width:66px;height:66px;border-radius:50%;
+  object-fit:cover;background:#30394e;
+  border:2px solid #6075a4
+}
+.avatar.large{width:85px;height:85px}
+.grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px
+}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px
+}
+.person{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid #30394e
+}
+.person:last-child{border-bottom:0}
+.person-info{flex:1;min-width:0}
+.person-info strong{display:block;overflow-wrap:anywhere}
+.person-actions{display:flex;gap:7px;flex-wrap:wrap}
+.person-actions button{width:auto;padding:9px 12px;font-size:12px}
+.badge{
+  background:#35466b;color:#dce6ff;
+  border-radius:20px;padding:4px 9px;font-size:11px
+}
+#message{min-height:20px;margin-top:10px;font-size:13px}
+#profilePreview{margin-top:15px}
+#notifications{margin-top:10px}
+#dashboard{display:none}
+footer{text-align:center;color:#606a7e;padding:30px;font-size:11px}
+</style>
 </head>
 
 <body>
 
-  <main class="container">
+<header>
+  <div class="brand">♟ DARK <span>CHESS</span></div>
+  <button id="headerSignOut" class="secondary hidden">Sign out</button>
+</header>
 
-    <div class="logo">♟</div>
+<main>
 
-    <h1>DARK CHESS</h1>
+<!-- LOGIN -->
 
-    <div class="subtitle">
-      PLAY. THINK. CONQUER.
+<section id="login" class="panel">
+  <div class="logo">♟</div>
+  <h1>DARK CHESS</h1>
+  <p class="muted">PLAY. THINK. CONQUER.</p>
+  <p class="muted">Sign in to find your friends and play chess.</p>
+  <button class="google" id="googleButton">G &nbsp; Continue with Google</button>
+  <p id="loginMessage" class="error"></p>
+</section>
+
+<!-- FIRST-TIME PROFILE SETUP -->
+
+<section id="setup" class="panel hidden">
+  <h1>Welcome to Dark Chess!</h1>
+  <p class="muted">Choose a unique username. Other players will use it to find you.</p>
+  <input id="newUsername" maxlength="20" placeholder="Choose a username">
+  <p class="small muted">3–20 characters. Letters, numbers, spaces, underscores and hyphens.</p>
+  <button id="createProfile" class="primary">Create my profile</button>
+  <p id="setupMessage"></p>
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard">
+
+  <section class="panel">
+    <div class="profile-head">
+      <img id="myAvatar" class="avatar large" alt="Your profile">
+      <div style="flex:1">
+        <h1 id="myName">Welcome!</h1>
+        <p class="muted small" id="myEmail"></p>
+        <span class="badge">DARK CHESS PLAYER</span>
+      </div>
+      <button id="editProfile" class="secondary">Edit profile</button>
     </div>
 
-    <!-- LOGIN PAGE -->
+    <div id="editArea" class="hidden" style="margin-top:20px">
+      <h3>Change username</h3>
+      <input id="editUsername" maxlength="20" placeholder="New username">
+      <button id="saveProfile" class="primary">Save changes</button>
+      <p id="editMessage"></p>
+    </div>
+  </section>
 
-    <section class="panel" id="login">
+  <div class="grid">
 
-      <h2>Welcome back</h2>
+    <!-- ADD FRIEND -->
 
-      <p class="description">
-        Sign in to play chess with friends.
-        Your next game is waiting.
-      </p>
+    <section class="panel">
+      <h2>＋ Add a friend</h2>
+      <p class="muted small">Search using their exact chess username.</p>
 
-      <button class="google-button" id="googleButton">
-        <span class="googleG">G</span>
-        Continue with Google
-      </button>
+      <input id="searchUsername" placeholder="Enter username">
+      <button id="searchButton" class="primary">Search players</button>
 
-      <p id="status"></p>
+      <p id="searchMessage" class="muted small"></p>
 
+      <div id="profilePreview" class="hidden">
+        <div class="person">
+          <img id="previewAvatar" class="avatar" alt="Player profile">
+          <div class="person-info">
+            <strong id="previewName"></strong>
+            <span class="muted small">Dark Chess player</span>
+          </div>
+        </div>
+        <button id="sendRequest" class="primary">Send Friend Request</button>
+      </div>
     </section>
 
+    <!-- NOTIFICATIONS -->
 
-    <!-- ACCOUNT PAGE -->
-
-    <section class="panel" id="account">
-
-      <img id="avatar" alt="Profile picture">
-
-      <h2 id="userName">Welcome!</h2>
-
-      <p class="account-email" id="userEmail"></p>
-
-      <p class="description">
-        Choose the username other players will see
-        when you join a chess room.
-      </p>
-
-      <label class="field-label" for="username">
-        Your chess username
-      </label>
-
-      <input
-        id="username"
-        type="text"
-        maxlength="20"
-        minlength="3"
-        placeholder="Enter your username"
-        autocomplete="nickname"
-      >
-
-      <p class="hint">
-        3–20 characters. Letters, numbers, spaces,
-        underscores and hyphens.
-      </p>
-
-      <button id="saveUsername">
-        Save username
-      </button>
-
-      <p id="profileStatus"></p>
-
-      <button class="secondary-button" id="signOut">
-        Sign out
-      </button>
-
+    <section class="panel">
+      <div class="section-title">
+        <h2>Notifications</h2>
+        <span class="badge" id="requestCount">0</span>
+      </div>
+      <p class="muted small">Friend requests sent to you appear here.</p>
+      <div id="notifications">
+        <p class="muted small">No new requests.</p>
+      </div>
     </section>
 
-    <footer>
-      DARK CHESS · ONLINE
-    </footer>
+  </div>
 
-  </main>
+  <!-- FRIENDS -->
 
+  <section class="panel">
+    <div class="section-title">
+      <h2>My friends</h2>
+      <span class="badge" id="friendCount">0 friends</span>
+    </div>
+    <div id="friendsList">
+      <p class="muted small">You haven't added any friends yet.</p>
+    </div>
+  </section>
 
-  <!-- FIREBASE -->
+  <section class="panel">
+    <h2>Coming soon</h2>
+    <p class="muted">Your friends will soon be available to invite directly into private chess rooms.</p>
+  </section>
 
-  <script type="module">
+</section>
 
-    import { initializeApp }
-      from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+</main>
 
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut,
-      updateProfile
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+<footer>DARK CHESS · ONLINE</footer>
 
+<script type="module">
 
-    // FIREBASE CONFIGURATION
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
-      authDomain: "dark-chess-online-6763c.firebaseapp.com",
-      databaseURL: "https://dark-chess-online-6763c-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "dark-chess-online-6763c",
-      storageBucket: "dark-chess-online-6763c.firebasestorage.app",
-      messagingSenderId: "1058184025627",
-      appId: "1:1058184025627:web:34e93e7050d52beff38abe",
-      measurementId: "G-6854WCXEFW"
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  get,
+  set,
+  update,
+  remove,
+  onValue
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
+  authDomain: "dark-chess-online-6763c.firebaseapp.com",
+  databaseURL: "https://dark-chess-online-6763c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "dark-chess-online-6763c",
+  storageBucket: "dark-chess-online-6763c.firebasestorage.app",
+  messagingSenderId: "1058184025627",
+  appId: "1:1058184025627:web:34e93e7050d52beff38abe",
+  measurementId: "G-6854WCXEFW"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const provider = new GoogleAuthProvider();
+
+provider.setCustomParameters({prompt:"select_account"});
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let myProfile = null;
+let previewUser = null;
+let stopRequests = null;
+let stopFriends = null;
+
+function show(id) {
+  ["login","setup","dashboard"].forEach(x =>
+    $(x).classList.toggle("hidden",x!==id)
+  );
+  $("headerSignOut").classList.toggle("hidden",id==="login");
+}
+
+function cleanUsername(name) {
+  return name.trim().toLowerCase();
+}
+
+function validUsername(name) {
+  return name.length >= 3 &&
+    name.length <= 20 &&
+    /^[a-zA-Z0-9 _-]+$/.test(name);
+}
+
+function safeText(element,value) {
+  element.textContent = value || "";
+}
+
+function showMessage(id,message,type="error") {
+  $(id).textContent=message;
+  $(id).className=type;
+}
+
+function stopListeners() {
+  if(stopRequests) stopRequests();
+  if(stopFriends) stopFriends();
+  stopRequests=null;
+  stopFriends=null;
+}
+
+// GOOGLE LOGIN
+
+$("googleButton").onclick=async()=>{
+  $("googleButton").disabled=true;
+  $("loginMessage").textContent="Signing in...";
+  try {
+    await signInWithPopup(auth,provider);
+  } catch(e) {
+    console.error(e);
+    showMessage("loginMessage",e.message);
+  } finally {
+    $("googleButton").disabled=false;
+  }
+};
+
+// AUTHENTICATION
+
+onAuthStateChanged(auth,async user=>{
+  stopListeners();
+  currentUser=user;
+  myProfile=null;
+
+  if(!user) {
+    show("login");
+    return;
+  }
+
+  try {
+    const snapshot=await get(ref(db,"profiles/"+user.uid));
+
+    if(!currentUser || currentUser.uid!==user.uid) return;
+
+    if(!snapshot.exists()) {
+      show("setup");
+      $("newUsername").value=user.displayName||"";
+      return;
+    }
+
+    myProfile=snapshot.val();
+    show("dashboard");
+    renderMyProfile();
+    listenRequests();
+    listenFriends();
+
+  } catch(e) {
+    console.error(e);
+    show("setup");
+    showMessage("setupMessage","Couldn't load your profile. Check your database rules.");
+  }
+});
+
+// CREATE PROFILE
+
+$("createProfile").onclick=async()=>{
+  const name=$("newUsername").value.trim();
+  const normalized=cleanUsername(name);
+
+  if(!validUsername(name)) {
+    showMessage("setupMessage","Choose a username between 3 and 20 valid characters.");
+    return;
+  }
+
+  $("createProfile").disabled=true;
+
+  try {
+    const indexRef=ref(db,"usernameIndex/"+normalized);
+    const existing=await get(indexRef);
+
+    if(existing.exists() && existing.val()!==currentUser.uid) {
+      showMessage("setupMessage","That username is already taken.");
+      return;
+    }
+
+    const profile={
+      uid:currentUser.uid,
+      username:name,
+      normalized:normalized,
+      photoURL:currentUser.photoURL||""
     };
 
+    const updates={};
+    updates["profiles/"+currentUser.uid]=profile;
+    updates["usernameIndex/"+normalized]=currentUser.uid;
 
-    // INITIALIZE FIREBASE
+    await update(ref(db),updates);
 
-    const app = initializeApp(firebaseConfig);
+    myProfile=profile;
+    show("dashboard");
+    renderMyProfile();
+    listenRequests();
+    listenFriends();
 
-    const auth = getAuth(app);
+  } catch(e) {
+    console.error(e);
+    showMessage("setupMessage","Couldn't create profile: "+e.message);
+  } finally {
+    $("createProfile").disabled=false;
+  }
+};
 
-    const provider = new GoogleAuthProvider();
+// PROFILE DISPLAY
 
+function renderMyProfile() {
+  safeText($("myName"),myProfile.username);
+  safeText($("myEmail"),currentUser.email);
+  $("myAvatar").src=myProfile.photoURL||"";
+}
 
-    // PAGE ELEMENTS
+// EDIT PROFILE
 
-    const login = document.getElementById("login");
+$("editProfile").onclick=()=>{
+  $("editArea").classList.toggle("hidden");
+  $("editUsername").value=myProfile.username;
+};
 
-    const account = document.getElementById("account");
+$("saveProfile").onclick=async()=>{
+  const name=$("editUsername").value.trim();
+  const normalized=cleanUsername(name);
+  const oldNormalized=myProfile.normalized;
 
-    const googleButton = document.getElementById("googleButton");
+  if(!validUsername(name)) {
+    showMessage("editMessage","Invalid username.");
+    return;
+  }
 
-    const signOutButton = document.getElementById("signOut");
+  $("saveProfile").disabled=true;
 
-    const saveUsernameButton =
-      document.getElementById("saveUsername");
+  try {
+    const indexRef=ref(db,"usernameIndex/"+normalized);
+    const existing=await get(indexRef);
 
-    const usernameInput =
-      document.getElementById("username");
+    if(existing.exists() && existing.val()!==currentUser.uid) {
+      showMessage("editMessage","That username is already taken.");
+      return;
+    }
 
-    const status =
-      document.getElementById("status");
+    const updates={};
+    updates["profiles/"+currentUser.uid+"/username"]=name;
+    updates["profiles/"+currentUser.uid+"/normalized"]=normalized;
+    updates["usernameIndex/"+normalized]=currentUser.uid;
 
-    const profileStatus =
-      document.getElementById("profileStatus");
+    if(oldNormalized!==normalized) {
+      updates["usernameIndex/"+oldNormalized]=null;
+    }
 
-    const avatar =
-      document.getElementById("avatar");
+    await update(ref(db),updates);
 
-    const userName =
-      document.getElementById("userName");
+    myProfile.username=name;
+    myProfile.normalized=normalized;
+    renderMyProfile();
+    showMessage("editMessage","Username updated!","success");
 
-    const userEmail =
-      document.getElementById("userEmail");
+  } catch(e) {
+    console.error(e);
+    showMessage("editMessage","Couldn't update username: "+e.message);
+  } finally {
+    $("saveProfile").disabled=false;
+  }
+};
 
+// SEARCH FOR PLAYERS
 
-    // GOOGLE SIGN-IN SETTINGS
+$("searchButton").onclick=async()=>{
+  const name=$("searchUsername").value.trim();
+  const normalized=cleanUsername(name);
 
-    provider.setCustomParameters({
-      prompt: "select_account"
-    });
+  $("profilePreview").classList.add("hidden");
+  previewUser=null;
 
+  if(!name) {
+    showMessage("searchMessage","Enter a username first.");
+    return;
+  }
 
-    // GOOGLE SIGN-IN
+  $("searchButton").disabled=true;
+  showMessage("searchMessage","Searching...","muted");
 
-    googleButton.addEventListener("click", async () => {
+  try {
+    const indexSnap=await get(ref(db,"usernameIndex/"+normalized));
 
-      googleButton.disabled = true;
+    if(!indexSnap.exists()) {
+      showMessage("searchMessage","No player found with that username.");
+      return;
+    }
 
-      status.textContent = "Signing you in...";
+    const uid=indexSnap.val();
 
-      try {
+    if(uid===currentUser.uid) {
+      showMessage("searchMessage","That's your own username!");
+      return;
+    }
 
-        await signInWithPopup(auth, provider);
+    const profileSnap=await get(ref(db,"profiles/"+uid));
 
-      } catch (error) {
+    if(!profileSnap.exists()) {
+      showMessage("searchMessage","This profile is unavailable.");
+      return;
+    }
 
-        console.error(error);
+    previewUser=profileSnap.val();
 
-        status.textContent =
-          error.message || "Sign-in failed. Please try again.";
+    const friendSnap=await get(ref(db,"friends/"+currentUser.uid+"/"+uid));
+    const requestSnap=await get(ref(db,"requests/"+uid+"/"+currentUser.uid));
+    const outgoingSnap=await get(ref(db,"requests/"+currentUser.uid+"/"+uid));
 
-      } finally {
+    $("previewAvatar").src=previewUser.photoURL||"";
+    safeText($("previewName"),previewUser.username);
+    $("profilePreview").classList.remove("hidden");
 
-        googleButton.disabled = false;
+    if(friendSnap.exists()) {
+      $("sendRequest").textContent="Already friends";
+      $("sendRequest").disabled=true;
+    } else if(requestSnap.exists()) {
+      $("sendRequest").textContent="Request already sent";
+      $("sendRequest").disabled=true;
+    } else if(outgoingSnap.exists()) {
+      $("sendRequest").textContent="They already requested you";
+      $("sendRequest").disabled=true;
+    } else {
+      $("sendRequest").textContent="Send Friend Request";
+      $("sendRequest").disabled=false;
+    }
 
-      }
+    showMessage("searchMessage","Player found! Check the profile below.","success");
 
-    });
+  } catch(e) {
+    console.error(e);
+    showMessage("searchMessage","Search failed: "+e.message);
+  } finally {
+    $("searchButton").disabled=false;
+  }
+};
 
+// SEND FRIEND REQUEST
 
-    // SAVE CHESS USERNAME
+$("sendRequest").onclick=async()=>{
+  if(!previewUser || !currentUser) return;
 
-    saveUsernameButton.addEventListener("click", async () => {
+  $("sendRequest").disabled=true;
 
-      const user = auth.currentUser;
+  try {
+    const uid=previewUser.uid;
 
-      if (!user) {
-        profileStatus.textContent = "Please sign in first.";
-        profileStatus.className = "error";
+    const friendSnap=await get(ref(db,"friends/"+currentUser.uid+"/"+uid));
+    if(friendSnap.exists()) {
+      showMessage("searchMessage","You are already friends.");
+      return;
+    }
+
+    const requestSnap=await get(ref(db,"requests/"+uid+"/"+currentUser.uid));
+    if(requestSnap.exists()) {
+      showMessage("searchMessage","You already sent this request.");
+      return;
+    }
+
+    const request={
+      fromUid:currentUser.uid,
+      toUid:uid,
+      fromName:myProfile.username,
+      fromPhoto:myProfile.photoURL||"",
+      createdAt:Date.now()
+    };
+
+    await set(ref(db,"requests/"+uid+"/"+currentUser.uid),request);
+
+    $("sendRequest").textContent="Request sent!";
+    showMessage("searchMessage","Friend request sent!","success");
+
+  } catch(e) {
+    console.error(e);
+    showMessage("searchMessage","Couldn't send request: "+e.message);
+    $("sendRequest").disabled=false;
+  }
+};
+
+// INCOMING REQUESTS
+
+function listenRequests() {
+  stopRequests=onValue(
+    ref(db,"requests/"+currentUser.uid),
+    snapshot=>{
+      const list=$("notifications");
+      list.replaceChildren();
+
+      const requests=snapshot.val()||{};
+      const entries=Object.entries(requests);
+
+      $("requestCount").textContent=entries.length;
+
+      if(!entries.length) {
+        const p=document.createElement("p");
+        p.className="muted small";
+        p.textContent="No new requests.";
+        list.append(p);
         return;
       }
 
-      const name = usernameInput.value.trim();
+      entries.forEach(([senderUid,request])=>{
+        const row=document.createElement("div");
+        row.className="person";
 
-      // Validate username
+        const img=document.createElement("img");
+        img.className="avatar";
+        img.alt="Player profile";
+        img.src=request.fromPhoto||"";
 
-      if (name.length < 3 || name.length > 20) {
+        const info=document.createElement("div");
+        info.className="person-info";
 
-        profileStatus.textContent =
-          "Username must be between 3 and 20 characters.";
+        const name=document.createElement("strong");
+        name.textContent=request.fromName||"Chess player";
 
-        profileStatus.className = "error";
+        const text=document.createElement("span");
+        text.className="muted small";
+        text.textContent="Wants to be your friend";
 
+        info.append(name,text);
+
+        const actions=document.createElement("div");
+        actions.className="person-actions";
+
+        const accept=document.createElement("button");
+        accept.className="accept";
+        accept.textContent="Accept";
+
+        const reject=document.createElement("button");
+        reject.className="reject";
+        reject.textContent="Reject";
+
+        accept.onclick=()=>acceptRequest(senderUid,accept);
+        reject.onclick=()=>rejectRequest(senderUid,reject);
+
+        actions.append(accept,reject);
+        row.append(img,info,actions);
+        list.append(row);
+      });
+    },
+    error=>{
+      console.error(error);
+      $("notifications").textContent="Could not load requests.";
+    }
+  );
+}
+
+// ACCEPT REQUEST
+
+async function acceptRequest(senderUid,button) {
+  button.disabled=true;
+
+  try {
+    const requestRef=ref(db,"requests/"+currentUser.uid+"/"+senderUid);
+    const snap=await get(requestRef);
+
+    if(!snap.exists()) return;
+
+    const senderProfileSnap=await get(ref(db,"profiles/"+senderUid));
+    if(!senderProfileSnap.exists()) {
+      await remove(requestRef);
+      return;
+    }
+
+    const senderProfile=senderProfileSnap.val();
+
+    const updates={};
+
+    updates["friends/"+currentUser.uid+"/"+senderUid]={
+      uid:senderUid,
+      username:senderProfile.username,
+      photoURL:senderProfile.photoURL||""
+    };
+
+    updates["friends/"+senderUid+"/"+currentUser.uid]={
+      uid:currentUser.uid,
+      username:myProfile.username,
+      photoURL:myProfile.photoURL||""
+    };
+
+    updates["requests/"+currentUser.uid+"/"+senderUid]=null;
+
+    await update(ref(db),updates);
+
+  } catch(e) {
+    console.error(e);
+    alert("Couldn't accept request: "+e.message);
+    button.disabled=false;
+  }
+}
+
+// REJECT REQUEST
+
+async function rejectRequest(senderUid,button) {
+  button.disabled=true;
+
+  try {
+    await remove(ref(db,"requests/"+currentUser.uid+"/"+senderUid));
+  } catch(e) {
+    console.error(e);
+    alert("Couldn't reject request: "+e.message);
+    button.disabled=false;
+  }
+}
+
+// FRIENDS LIST
+
+function listenFriends() {
+  stopFriends=onValue(
+    ref(db,"friends/"+currentUser.uid),
+    snapshot=>{
+      const list=$("friendsList");
+      list.replaceChildren();
+
+      const friends=snapshot.val()||{};
+      const entries=Object.entries(friends);
+
+      $("friendCount").textContent=
+        entries.length+" "+(entries.length===1?"friend":"friends");
+
+      if(!entries.length) {
+        const p=document.createElement("p");
+        p.className="muted small";
+        p.textContent="You haven't added any friends yet.";
+        list.append(p);
         return;
-
       }
 
-      if (!/^[a-zA-Z0-9 _-]+$/.test(name)) {
-
-        profileStatus.textContent =
-          "Use only letters, numbers, spaces, underscores or hyphens.";
-
-        profileStatus.className = "error";
-
-        return;
-
-      }
-
-      saveUsernameButton.disabled = true;
-
-      profileStatus.textContent = "Saving username...";
-
-      profileStatus.className = "";
-
-      try {
-
-        await updateProfile(user, {
-          displayName: name
-        });
-
-        userName.textContent = "Welcome, " + name + "!";
-
-        profileStatus.textContent =
-          "Your chess username has been saved!";
-
-        profileStatus.className = "success";
-
-      } catch (error) {
-
-        console.error(error);
-
-        profileStatus.textContent =
-          error.message || "Could not save username.";
-
-        profileStatus.className = "error";
-
-      } finally {
-
-        saveUsernameButton.disabled = false;
-
-      }
-
-    });
-
-
-    // SIGN OUT
-
-    signOutButton.addEventListener("click", async () => {
-
-      signOutButton.disabled = true;
-
-      try {
-
-        await signOut(auth);
-
-      } catch (error) {
-
-        console.error(error);
-
-        profileStatus.textContent =
-          "Could not sign out. Please try again.";
-
-        profileStatus.className = "error";
-
-      } finally {
-
-        signOutButton.disabled = false;
-
-      }
-
-    });
-
-
-    // CHECK LOGIN STATUS
-
-    onAuthStateChanged(auth, (user) => {
-
-      if (user) {
-
-        // Show account page
-
-        login.style.display = "none";
-
-        account.style.display = "block";
-
-        // Display saved username
-
-        const name = user.displayName || "";
-
-        usernameInput.value = name;
-
-        userName.textContent =
-          name ? "Welcome, " + name + "!" : "Welcome!";
-
-        // Display Google account information
-
-        userEmail.textContent = user.email || "";
-
-        if (user.photoURL) {
-
-          avatar.src = user.photoURL;
-
-          avatar.style.display = "inline-block";
-
-        } else {
-
-          avatar.style.display = "none";
-
-        }
-
-        profileStatus.textContent = "";
-
-        profileStatus.className = "";
-
-      } else {
-
-        // Show login page
-
-        login.style.display = "block";
-
-        account.style.display = "none";
-
-        status.textContent = "";
-
-        usernameInput.value = "";
-
-      }
-
-    });
-
-  </script>
+      entries.forEach(([uid,friend])=>{
+        const row=document.createElement("div");
+        row.className="person";
+
+        const img=document.createElement("img");
+        img.className="avatar";
+        img.alt="Friend profile";
+        img.src=friend.photoURL||"";
+
+        const info=document.createElement("div");
+        info.className="person-info";
+
+        const name=document.createElement("strong");
+        name.textContent=friend.username||"Chess player";
+
+        const label=document.createElement("span");
+        label.className="muted small";
+        label.textContent="Friend";
+
+        info.append(name,label);
+        row.append(img,info);
+        list.append(row);
+      });
+    },
+    error=>{
+      console.error(error);
+      $("friendsList").textContent="Could not load friends.";
+    }
+  );
+}
+
+// SIGN OUT
+
+async function logout() {
+  try {
+    await signOut(auth);
+  } catch(e) {
+    alert("Sign out failed: "+e.message);
+  }
+}
+
+$("headerSignOut").onclick=logout;
+
+</script>
 
 </body>
 </html>
