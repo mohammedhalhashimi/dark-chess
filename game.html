@@ -3,392 +3,291 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dark Chess</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Chess — Match</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #17191f;
-  color: #f0f0f0;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-}
-
-.app {
-  width: 100%;
-  max-width: 1050px;
-  padding: 28px 18px;
-}
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #e6bd65;
-  letter-spacing: 1px;
-}
-
-.online {
-  color: #65cf91;
-  font-size: 13px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 620px) minmax(220px, 1fr);
-  gap: 25px;
-}
-
-.board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 7px;
-}
-
-.square {
-  border: none;
-  padding: 0;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  aspect-ratio: 1;
-}
-
-.light { background: #eeeed2; }
-.dark { background: #769656; }
-
-.square.selected {
-  background: #baca44;
-}
-
-.square.hint::after {
-  content: "";
-  position: absolute;
-  width: 27%;
-  height: 27%;
-  background: #263d25;
-  opacity: .48;
-  border-radius: 50%;
-}
-
-.square.capture::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 5px solid #263d25;
-  opacity: .5;
-  border-radius: 50%;
-}
-
-.piece {
-  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
-  font-size: clamp(25px, 7vw, 65px);
-  line-height: 1;
-  position: relative;
-  z-index: 1;
-  user-select: none;
-  pointer-events: none;
-}
-
-.white-piece {
-  color: #fff;
-  text-shadow: 1px 2px 2px #333;
-}
-
-.black-piece {
-  color: #202020;
-  text-shadow: 0 1px 1px #fff8;
-}
-
-.panel {
-  background: #22252d;
-  border-radius: 10px;
-  padding: 20px;
-  height: fit-content;
-}
-
-.player {
-  background: #2b2f39;
-  padding: 13px;
-  border-radius: 7px;
-  margin-bottom: 12px;
-}
-
-.player.active {
-  border: 1px solid #e6bd65;
-}
-
-.player small {
-  color: #aaa;
-}
-
-.status {
-  padding: 15px 0;
-  font-weight: bold;
-  color: #e6bd65;
-}
-
-.moves {
-  max-height: 250px;
-  overflow-y: auto;
-  font-size: 14px;
-  color: #ccc;
-  line-height: 2;
-}
-
-button.control {
-  background: #383d48;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 12px;
-  cursor: pointer;
-  margin: 5px 3px 0 0;
-}
-
-button.control:hover {
-  background: #505766;
-}
-
-footer {
-  color: #777;
-  font-size: 12px;
-  margin-top: 20px;
-}
-
-@media(max-width: 700px) {
-  .layout { grid-template-columns: 1fr; }
-  .app { padding: 15px 10px; }
-}
+*{box-sizing:border-box}
+:root{--bg:#0d1018;--panel:#191f2e;--border:#303a50;--text:#f4f6fb;--muted:#929db2;--accent:#829be0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font:inherit}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:white;color:#161a24;font-weight:bold}
+.secondary{background:#30394e;color:white}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+header{height:68px;background:#111622;border-bottom:1px solid #283044;display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.brand{font-weight:bold;letter-spacing:2px}.brand span{color:var(--accent)}
+main{max-width:1050px;margin:25px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,600px) minmax(230px,1fr);gap:22px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px}
+.player{display:flex;align-items:center;gap:10px;padding:10px;background:#20283a;border-radius:10px;margin-bottom:12px}
+.player strong{display:block}
+.player .muted{font-size:12px;margin-top:4px}
+.dot{width:10px;height:10px;border-radius:50%;background:#69758c}
+.dot.online{background:#69d49a}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:5px solid #30394e;border-radius:5px;overflow:hidden;user-select:none}
+.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:clamp(25px,6vw,57px);cursor:pointer}
+.light{background:#d9dce6;color:#171c29}
+.dark{background:#667a9f;color:#111827}
+.square.selected{box-shadow:inset 0 0 0 5px #f4d35e}
+.square.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#18213166}
+.square.capture:after{content:"";position:absolute;inset:3px;border:5px solid #d45e6c;border-radius:50%;background:transparent}
+.square.last{background:#a6a55e}
+.square.check{background:#d65c68}
+.files{display:grid;grid-template-columns:repeat(8,1fr);text-align:center;color:var(--muted);font-size:11px;padding-top:7px}
+.status{padding:13px;background:#20283a;border-radius:10px;margin:12px 0;font-weight:bold}
+.moves{max-height:300px;overflow:auto;font-family:monospace;font-size:13px;line-height:1.8}
+.move-row{display:grid;grid-template-columns:35px 1fr 1fr;padding:3px 7px;border-bottom:1px solid #303a50}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#error{color:#ff8585}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:15px auto}.board{max-width:600px;margin:auto}.panel{padding:13px}}
 </style>
 </head>
-
 <body>
-<div class="app">
-
 <header>
-  <div class="logo">♛ DARK CHESS</div>
-  <div class="online">● READY TO PLAY</div>
+<div class="brand">♟ DARK <span>CHESS</span></div>
+<button class="secondary" onclick="location.href='index.html'">← Dashboard</button>
 </header>
 
-<div class="layout">
+<main>
+<section>
+<div class="player">
+<div id="whiteDot" class="dot"></div>
+<div><strong id="whiteName">White</strong><div class="muted">White pieces</div></div>
+<span id="whiteLabel" class="muted" style="margin-left:auto"></span>
+</div>
 
-  <div>
-    <div class="player" id="blackPlayer">
-      <small>BLACK</small>
-      <div>♚ Player 2</div>
-    </div>
+<div id="board" class="board"></div>
+<div id="files" class="files"></div>
 
-    <div class="board" id="board"></div>
+<div class="player" style="margin-top:12px">
+<div id="blackDot" class="dot"></div>
+<div><strong id="blackName">Black</strong><div class="muted">Black pieces</div></div>
+<span id="blackLabel" class="muted" style="margin-left:auto"></span>
+</div>
+<div id="status" class="status">Connecting to game...</div>
+<p id="error"></p>
+</section>
 
-    <div class="player active" id="whitePlayer">
-      <small>WHITE</small>
-      <div>♔ Player 1</div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Game room</h2>
-    <div class="status" id="status">White to move</div>
-
-    <h3>Move history</h3>
-    <div class="moves" id="moves">
-      No moves yet.
-    </div>
-
-    <hr style="border-color:#393d47;margin:20px 0">
-
-    <button class="control" id="undo">↶ Undo</button>
-    <button class="control" id="restart">↻ Restart</button>
-    <button class="control" id="flip">⇅ Flip board</button>
-
-    <footer>
-      Dark Chess · Version 0.1
-    </footer>
-  </div>
-
+<aside>
+<div class="panel">
+<h2 style="margin-top:0">Match</h2>
+<p class="muted small" id="roomLabel">Connecting...</p>
+<div class="status" id="turnLabel">Waiting...</div>
+<div class="actions">
+<button class="secondary" id="flipButton">Flip board</button>
+<button class="secondary" id="copyButton">Copy game link</button>
 </div>
 </div>
+
+<div class="panel" style="margin-top:15px">
+<h2 style="margin-top:0">Move history</h2>
+<div id="moves" class="moves">No moves yet.</div>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3 style="margin-top:0">How to play</h3>
+<p class="muted small">Select one of your pieces, then select a highlighted square to move it. You can only move when it is your turn.</p>
+</div>
+</aside>
+</main>
 
 <script type="module">
-import { Chess } from
-  "https://esm.sh/chess.js@1.4.0";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getDatabase,ref,get,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {Chess} from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
-const chess = new Chess();
-
-const board = document.getElementById("board");
-const status = document.getElementById("status");
-const moves = document.getElementById("moves");
-
-const pieces = {
-  w: {k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
-  b: {k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+const firebaseConfig={
+apiKey:"AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
+authDomain:"dark-chess-online-6763c.firebaseapp.com",
+databaseURL:"https://dark-chess-online-6763c-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"dark-chess-online-6763c",
+storageBucket:"dark-chess-online-6763c.firebasestorage.app",
+messagingSenderId:"1058184025627",
+appId:"1:1058184025627:web:34e93e7050d52beff38abe",
+measurementId:"G-6854WCXEFW"
 };
 
-let selected = null;
-let targets = [];
-let flipped = false;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const roomId=new URLSearchParams(location.search).get("room");
+const $=id=>document.getElementById(id);
 
-function render() {
-  board.innerHTML = "";
+let user=null,room=null,chess=new Chess();
+let myColor=null,flipped=false,selected=null,legalTargets=[];
+let busy=false,stopRoom=null;
 
-  const files = flipped
-    ? ["h","g","f","e","d","c","b","a"]
-    : ["a","b","c","d","e","f","g","h"];
-
-  const ranks = flipped
-    ? [1,2,3,4,5,6,7,8]
-    : [8,7,6,5,4,3,2,1];
-
-  const position = chess.board();
-
-  for (const rank of ranks) {
-    for (const file of files) {
-      const square = file + rank;
-      const row = 8 - rank;
-      const col = file.charCodeAt(0) - 97;
-      const piece = position[row][col];
-
-      const el = document.createElement("button");
-      el.className = "square " +
-        ((row + col) % 2 === 0 ? "light" : "dark");
-
-      if (square === selected) el.classList.add("selected");
-
-      if (targets.some(m => m.to === square)) {
-        el.classList.add(piece ? "capture" : "hint");
-      }
-
-      if (piece) {
-        const span = document.createElement("span");
-        span.className = "piece " +
-          (piece.color === "w" ? "white-piece" : "black-piece");
-        span.textContent = pieces[piece.color][piece.type];
-        el.appendChild(span);
-      }
-
-      el.addEventListener("click", () => clickSquare(square));
-      board.appendChild(el);
-    }
-  }
-
-  updateStatus();
-  updateMoves();
-}
-
-function clickSquare(square) {
-  if (chess.isGameOver()) return;
-
-  const piece = chess.get(square);
-
-  if (selected) {
-    const move = targets.find(m => m.to === square);
-
-    if (move) {
-      try {
-        chess.move({
-          from: selected,
-          to: square,
-          promotion: "q"
-        });
-        selected = null;
-        targets = [];
-        render();
-        return;
-      } catch (e) {}
-    }
-  }
-
-  if (piece && piece.color === chess.turn()) {
-    selected = square;
-    targets = chess.moves({
-      square: square,
-      verbose: true
-    });
-  } else {
-    selected = null;
-    targets = [];
-  }
-
-  render();
-}
-
-function updateStatus() {
-  const turn = chess.turn() === "w" ? "White" : "Black";
-
-  document.getElementById("whitePlayer")
-    .classList.toggle("active", chess.turn() === "w");
-
-  document.getElementById("blackPlayer")
-    .classList.toggle("active", chess.turn() === "b");
-
-  if (chess.isCheckmate()) {
-    status.textContent = "Checkmate! " +
-      (chess.turn() === "w" ? "Black" : "White") + " wins!";
-  } else if (chess.isDraw()) {
-    status.textContent = "Game ended in a draw!";
-  } else {
-    status.textContent = turn + " to move" +
-      (chess.isCheck() ? " · CHECK!" : "");
-  }
-}
-
-function updateMoves() {
-  const history = chess.history();
-  if (!history.length) {
-    moves.textContent = "No moves yet.";
-    return;
-  }
-
-  const lines = [];
-  for (let i = 0; i < history.length; i += 2) {
-    lines.push(
-      `${Math.floor(i / 2) + 1}. ${history[i]} ${
-        history[i + 1] || ""
-      }`
-    );
-  }
-
-  moves.textContent = lines.join("\n");
-  moves.style.whiteSpace = "pre-wrap";
-}
-
-document.getElementById("undo").onclick = () => {
-  chess.undo();
-  selected = null;
-  targets = [];
-  render();
+const pieces={
+wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
+bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
 };
 
-document.getElementById("restart").onclick = () => {
-  chess.reset();
-  selected = null;
-  targets = [];
-  render();
-};
+function showError(message){$("error").textContent=message}
+function squareName(row,col){
+return String.fromCharCode(97+col)+(8-row);
+}
+function rowCol(square){
+return {row:8-Number(square[1]),col:square.charCodeAt(0)-97};
+}
+function render(){
+if(!room)return;
+chess.load(room.fen);
+const board=$("board");
+board.replaceChildren();
+const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+const last=room.lastMove||null;
+const checked=chess.isCheck()?chess.turn():null;
 
-document.getElementById("flip").onclick = () => {
-  flipped = !flipped;
-  render();
-};
+rows.forEach((r,ri)=>{
+cols.forEach((c,ci)=>{
+const square=squareName(r,c);
+const piece=chess.get(square);
+const el=document.createElement("div");
+el.className="square "+((ri+ci)%2===0?"light":"dark");
+if(square===selected)el.classList.add("selected");
+if(last&&(square===last.from||square===last.to))el.classList.add("last");
+if(checked&&piece&&piece.color===checked&&piece.type==="k")el.classList.add("check");
+if(legalTargets.includes(square)){
+const targetPiece=chess.get(square);
+el.classList.add(targetPiece?"capture":"target");
+}
+if(piece)el.textContent=pieces[piece.color+piece.type];
+el.dataset.square=square;
+el.onclick=()=>clickSquare(square);
+board.append(el);
+});
+});
+$("files").textContent="";
+const fileOrder=flipped?"hgfedcba":"abcdefgh";
+for(const letter of fileOrder){
+const span=document.createElement("span");span.textContent=letter;$("files").append(span);
+}
+renderMoves();
+renderStatus();
+}
 
+function renderStatus(){
+if(!room)return;
+const status=$("status");
+const turn=$("turnLabel");
+if(room.status==="waiting"){
+status.textContent="Waiting for your opponent to accept...";
+turn.textContent="Waiting for opponent";
+}else if(room.status==="finished"){
+status.textContent=room.result||"Game finished";
+turn.textContent="Match finished";
+}else{
+const side=room.turn==="w"?"White":"Black";
+const mine=room.turn===myColor;
+status.textContent=mine?"Your turn ("+side+")":side+"'s turn";
+if(chess.isCheck())status.textContent+=" — CHECK!";
+turn.textContent=mine?"YOUR TURN":"OPPONENT'S TURN";
+}
+$("whiteName").textContent=room.whiteName||"White";
+$("blackName").textContent=room.blackName||"Black";
+$("whiteLabel").textContent=myColor==="w"?"YOU":"";
+$("blackLabel").textContent=myColor==="b"?"YOU":"";
+$("roomLabel").textContent="Room: "+roomId;
+$("whiteDot").classList.toggle("online",room.status==="active");
+$("blackDot").classList.toggle("online",room.status==="active");
+}
+
+function renderMoves(){
+const target=$("moves");
+target.replaceChildren();
+const history=chess.history();
+if(!history.length){target.textContent="No moves yet.";return}
+for(let i=0;i<history.length;i+=2){
+const row=document.createElement("div");row.className="move-row";
+const n=document.createElement("span");n.textContent=(i/2+1)+".";
+const w=document.createElement("span");w.textContent=history[i]||"";
+const b=document.createElement("span");b.textContent=history[i+1]||"";
+row.append(n,w,b);target.append(row);
+}
+target.scrollTop=target.scrollHeight;
+}
+
+function clickSquare(square){
+if(!room||room.status!=="active"||room.turn!==myColor||busy)return;
+const piece=chess.get(square);
+if(selected&&legalTargets.includes(square)){
+makeMove(selected,square);
+selected=null;legalTargets=[];return;
+}
+if(piece&&piece.color===myColor){
+selected=square;
+legalTargets=chess.moves({square,verbose:true}).map(m=>m.to);
+}else{
+selected=null;legalTargets=[];
+}
 render();
+}
+
+async function makeMove(from,to){
+if(busy)return;
+busy=true;showError("");
+try{
+const gameRef=ref(db,"games/"+roomId);
+const result=await runTransaction(gameRef,current=>{
+if(!current||current.status!=="active")return;
+const color=current.whiteUid===user.uid?"w":current.blackUid===user.uid?"b":null;
+if(!color||current.turn!==color)return;
+const game=new Chess(current.fen);
+try{game.move({from,to,promotion:"q"})}catch(e){return}
+const next={
+...current,
+fen:game.fen(),
+pgn:game.pgn(),
+turn:game.turn(),
+lastMove:{from,to},
+updatedAt:Date.now()
+};
+if(game.isCheckmate()){
+next.status="finished";
+next.result=(color==="w"?"White":"Black")+" wins by checkmate!";
+}else if(game.isDraw()){
+next.status="finished";
+next.result="Draw!";
+}
+return next;
+},{applyLocally:false});
+if(!result.committed)showError("Move not accepted. It may not be your turn.");
+}catch(e){showError("Move failed: "+e.message)}
+finally{busy=false}
+}
+
+function watchRoom(){
+stopRoom=onValue(ref(db,"games/"+roomId),snapshot=>{
+if(!snapshot.exists()){showError("This game room doesn't exist.");return}
+room=snapshot.val();
+if(room.whiteUid===user.uid)myColor="w";
+else if(room.blackUid===user.uid)myColor="b";
+else{showError("You are not a player in this game.");return}
+render();
+});
+}
+
+$("flipButton").onclick=()=>{flipped=!flipped;render()};
+$("copyButton").onclick=async()=>{
+try{await navigator.clipboard.writeText(location.href);$("copyButton").textContent="Copied!"}
+catch(e){showError("Couldn't copy the link.")}
+};
+
+if(!roomId){showError("No game room specified.");}
+else{
+onAuthStateChanged(auth,async u=>{
+if(!u){location.href="index.html";return}
+user=u;
+try{
+const snap=await get(ref(db,"games/"+roomId));
+if(!snap.exists()){showError("Game not found.");return}
+const data=snap.val();
+if(data.whiteUid!==u.uid&&data.blackUid!==u.uid){showError("You are not a player in this match.");return}
+watchRoom();
+}catch(e){showError("Couldn't load game: "+e.message)}
+});
+}
 </script>
 </body>
 </html>
