@@ -1,1294 +1,561 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dark Chess</title>
-
 <style>
 *{box-sizing:border-box}
-
 :root{
-  --bg:#0d1018;
-  --sidebar:#121724;
-  --panel:#191f2e;
-  --panel2:#20283a;
-  --border:#303a50;
-  --text:#f4f6fb;
-  --muted:#929db2;
-  --accent:#829be0;
-  --green:#245d45;
-  --red:#49303a;
+--bg:#0d1018;--sidebar:#121724;--panel:#191f2e;
+--panel2:#20283a;--border:#303a50;--text:#f4f6fb;
+--muted:#929db2;--accent:#829be0;--green:#245d45;--red:#49303a
 }
-
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-}
-
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input{font:inherit}
 button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px}
-button:disabled{opacity:.5;cursor:wait}
-button:hover{filter:brightness(1.12)}
-button:focus-visible,input:focus-visible{
-  outline:2px solid #91aaff;
-  outline-offset:2px;
-}
-
-input{
-  width:100%;
-  padding:13px;
-  border-radius:9px;
-  border:1px solid var(--border);
-  background:#101522;
-  color:white;
-  outline:none;
-  margin:8px 0;
-}
-input:focus{border-color:var(--accent)}
-
-.primary{background:#fff;color:#161a24;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid var(--border);background:#101522;color:white;margin:8px 0}
+.hidden{display:none!important}
+.muted,.help{color:var(--muted)}
+.small,.help{font-size:12px}
+.error{color:#ff8585}.success{color:#75d69a}
+.primary{background:white;color:#161a24;font-weight:bold}
 .secondary{background:#30394e;color:white}
 .accept{background:var(--green);color:white}
-.reject,.danger{background:var(--red);color:white}
-
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.error{color:#ff8585}
-.success{color:#75d69a}
-
-#login,#setup{
-  max-width:440px;
-  margin:90px auto;
-  padding:30px;
-  text-align:center;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:17px;
-}
-
+.reject{background:var(--red);color:white}
+#login,#setup{max-width:440px;margin:80px auto;padding:30px;text-align:center;background:var(--panel);border:1px solid var(--border);border-radius:17px}
 .logo{font-size:55px}
-#login h1{letter-spacing:4px}
-.google{
-  background:white;
-  color:#222;
-  width:100%;
-  font-weight:bold;
-  margin-top:12px;
-}
-
-#app{
-  min-height:100vh;
-  display:flex;
-}
-
-.sidebar{
-  width:255px;
-  min-width:255px;
-  background:var(--sidebar);
-  border-right:1px solid #283044;
-  padding:22px 15px;
-  display:flex;
-  flex-direction:column;
-}
-
-.brand{
-  font-size:21px;
-  font-weight:bold;
-  letter-spacing:2px;
-  padding:5px 10px 28px;
-}
+.google{background:white;color:#222;width:100%;font-weight:bold;margin-top:12px}
+#app{min-height:100vh;display:flex}
+.sidebar{width:255px;min-width:255px;background:var(--sidebar);border-right:1px solid #283044;padding:22px 15px;display:flex;flex-direction:column}
+.brand{font-size:21px;font-weight:bold;letter-spacing:2px;padding:5px 10px 28px}
 .brand span{color:var(--accent)}
-
-.sidebar-label{
-  color:#68748b;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.5px;
-  padding:15px 11px 8px;
-}
-
-.nav-button{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  text-align:left;
-  color:#aeb8ca;
-  background:transparent;
-  margin:3px 0;
-  padding:12px;
-  font-size:14px;
-}
-.nav-button.active{
-  color:white;
-  background:#28344d;
-}
-.nav-icon{
-  width:22px;
-  text-align:center;
-  font-size:17px;
-}
-.nav-count{
-  margin-left:auto;
-  background:#526b9f;
-  color:white;
-  border-radius:20px;
-  padding:3px 8px;
-  font-size:11px;
-}
-
-.sidebar-friends{
-  margin-top:3px;
-  overflow:auto;
-}
-.sidebar-friend{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:8px 10px;
-  color:#c7cfdd;
-  font-size:13px;
-  overflow:hidden;
-}
-.sidebar-friend span{
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.mini-avatar{
-  width:27px;
-  height:27px;
-  border-radius:50%;
-  object-fit:cover;
-  background:#30394e;
-  flex-shrink:0;
-}
-
-.sidebar-bottom{
-  margin-top:auto;
-  border-top:1px solid var(--border);
-  padding-top:14px;
-}
-.sidebar-user{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:8px;
-  min-width:0;
-}
+.sidebar-label{color:#68748b;font-size:10px;font-weight:bold;letter-spacing:1.5px;padding:15px 11px 8px}
+.nav-button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:#aeb8ca;background:transparent;margin:3px 0;padding:12px;font-size:14px}
+.nav-button.active{color:white;background:#28344d}
+.nav-icon{width:22px;text-align:center;font-size:17px}
+.nav-count{margin-left:auto;background:#526b9f;color:white;border-radius:20px;padding:3px 8px;font-size:11px}
+.sidebar-friends{margin-top:3px;overflow:auto}
+.sidebar-friend{display:flex;align-items:center;gap:9px;padding:8px 10px;color:#c7cfdd;font-size:13px}
+.mini-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;background:#30394e}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:14px}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px}
 .sidebar-user-info{min-width:0;flex:1}
-.sidebar-user-info strong{
-  display:block;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font-size:13px;
-}
+.sidebar-user-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .sidebar-user-info span{font-size:11px;color:var(--muted)}
-.avatar{
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  object-fit:cover;
-  background:#30394e;
-  border:1px solid #53658b;
-  flex-shrink:0;
-}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#30394e;border:1px solid #53658b;flex-shrink:0}
 .avatar.large{width:78px;height:78px}
-
-.main-area{
-  flex:1;
-  min-width:0;
-}
-.topbar{
-  height:72px;
-  border-bottom:1px solid #283044;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 35px;
-  background:#111622;
-}
-.topbar h2{font-size:17px;margin:0}
-.content{
-  max-width:1100px;
-  padding:35px;
-  margin:0 auto;
-}
-.page{display:none}
-.page.active{display:block}
-
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:23px;
-  margin-bottom:18px;
-}
-.welcome{
-  padding:35px;
-  background:linear-gradient(130deg,#202b43,#191f2e 70%);
-}
+.main-area{flex:1;min-width:0}
+.topbar{height:72px;border-bottom:1px solid #283044;display:flex;align-items:center;justify-content:space-between;padding:0 35px;background:#111622}
+.topbar h2{font-size:17px}
+.content{max-width:1100px;padding:35px;margin:auto}
+.page{display:none}.page.active{display:block}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:23px;margin-bottom:18px}
+.welcome{padding:35px;background:linear-gradient(130deg,#202b43,#191f2e 70%)}
 .welcome h1{font-size:30px;margin:0 0 10px}
 .welcome p{color:#aab5c9;line-height:1.6}
-.welcome-mark{font-size:42px;margin-bottom:15px}
-
-.page-heading{
-  margin-bottom:22px;
-}
+.welcome-mark{font-size:42px}
+.page-heading{margin-bottom:22px}
 .page-heading h1{margin:0 0 8px;font-size:27px}
 .page-heading p{margin:0;color:var(--muted);font-size:14px}
-
-.section-title{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-.section-title h2{font-size:19px;margin:0 0 12px}
-
-.badge{
-  background:#35466b;
-  color:#dce6ff;
-  border-radius:20px;
-  padding:5px 10px;
-  font-size:11px;
-}
-
-.person{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge{background:#35466b;color:#dce6ff;border-radius:20px;padding:5px 10px;font-size:11px}
+.person{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
 .person:last-child{border-bottom:0}
 .person-info{flex:1;min-width:0}
-.person-info strong{
-  display:block;
-  overflow-wrap:anywhere;
-}
-.person-info span{
-  display:block;
-  margin-top:4px;
-}
-.person-actions{
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-}
-.person-actions button{
-  padding:9px 12px;
-  font-size:12px;
-}
-.profile-card{
-  display:flex;
-  align-items:center;
-  gap:18px;
-  flex-wrap:wrap;
-}
+.person-info strong{display:block;overflow-wrap:anywhere}
+.person-info span{display:block;margin-top:4px}
+.person-actions{display:flex;gap:7px;flex-wrap:wrap}
+.person-actions button{padding:9px 12px;font-size:12px}
+.profile-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .profile-details{flex:1;min-width:150px}
-.profile-details h2{margin:0 0 7px}
-.profile-details p{margin:4px 0}
-.form-label{
-  display:block;
-  font-size:13px;
-  margin-top:16px;
-  color:#c5cede;
-}
-.help-text{font-size:12px;color:var(--muted)}
-#profileMessage,#searchMessage,#setupMessage{
-  min-height:18px;
-  font-size:13px;
-  margin-top:10px;
-}
-.empty-state{
-  text-align:center;
-  padding:35px 15px;
-  color:var(--muted);
-}
-.empty-state .empty-icon{font-size:35px;margin-bottom:10px}
-.two-column{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
-}
+.form-label{display:block;font-size:13px;margin-top:16px;color:#c5cede}
+.empty-state{text-align:center;padding:35px 15px;color:var(--muted)}
+.empty-icon{font-size:35px;margin-bottom:10px}
+.two-column{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 #profilePreview{margin-top:15px}
-footer{
-  text-align:center;
-  color:#606a7e;
-  padding:25px;
-  font-size:11px;
-}
-
+footer{text-align:center;color:#606a7e;padding:25px;font-size:11px}
 @media(max-width:760px){
-  #app{flex-direction:column}
-  .sidebar{
-    width:100%;
-    min-width:0;
-    padding:10px 12px;
-    border-right:0;
-    border-bottom:1px solid var(--border);
-  }
-  .brand{padding:7px 8px 10px}
-  .sidebar-label,.sidebar-friends,.sidebar-bottom{display:none}
-  .sidebar nav{
-    display:flex;
-    gap:5px;
-    overflow-x:auto;
-  }
-  .nav-button{
-    width:auto;
-    white-space:nowrap;
-    margin:0;
-    padding:10px;
-  }
-  .nav-count{margin-left:0}
-  .topbar{height:58px;padding:0 18px}
-  .content{padding:20px 14px}
-  .two-column{grid-template-columns:1fr}
-  .welcome{padding:25px}
+#app{flex-direction:column}
+.sidebar{width:100%;min-width:0;padding:10px 12px;border-right:0;border-bottom:1px solid var(--border)}
+.brand{padding:7px 8px 10px}
+.sidebar-label,.sidebar-friends,.sidebar-bottom{display:none}
+.sidebar nav{display:flex;gap:5px;overflow-x:auto}
+.nav-button{width:auto;white-space:nowrap;margin:0;padding:10px}
+.nav-count{margin-left:0}
+.topbar{height:58px;padding:0 18px}
+.content{padding:20px 14px}
+.two-column{grid-template-columns:1fr}
+.welcome{padding:25px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- LOGIN -->
 <section id="login">
-  <div class="logo">♟</div>
-  <h1>DARK CHESS</h1>
-  <p class="muted">PLAY. THINK. CONQUER.</p>
-  <p class="muted">Sign in to find your friends and play chess.</p>
-  <button class="google" id="googleButton">G &nbsp; Continue with Google</button>
-  <p id="loginMessage" class="error"></p>
+<div class="logo">♟</div>
+<h1>DARK CHESS</h1>
+<p class="muted">PLAY. THINK. CONQUER.</p>
+<p class="muted">Sign in to find friends and play chess.</p>
+<button class="google" id="googleButton">G &nbsp; Continue with Google</button>
+<p id="loginMessage" class="error"></p>
 </section>
 
-<!-- FIRST-TIME PROFILE SETUP -->
 <section id="setup" class="hidden">
-  <div class="logo">♟</div>
-  <h1>Welcome to Dark Chess!</h1>
-  <p class="muted">Let's set up your player profile.</p>
-
-  <label class="form-label" for="newDisplayName">Display name</label>
-  <input id="newDisplayName" maxlength="30" placeholder="Your display name">
-
-  <label class="form-label" for="newUsername">Username</label>
-  <input id="newUsername" maxlength="20" placeholder="Choose a unique username">
-  <p class="help-text">3–20 characters. Letters, numbers, spaces, underscores and hyphens.</p>
-
-  <button id="createProfile" class="primary">Create my profile</button>
-  <p id="setupMessage"></p>
+<div class="logo">♟</div>
+<h1>Welcome to Dark Chess!</h1>
+<p class="muted">Set up your player profile.</p>
+<label class="form-label">Display name</label>
+<input id="newDisplayName" maxlength="30" placeholder="Your display name">
+<label class="form-label">Username</label>
+<input id="newUsername" maxlength="20" placeholder="Choose a username">
+<p class="help">3–20 characters. Letters, numbers, spaces, underscores and hyphens.</p>
+<button id="createProfile" class="primary">Create my profile</button>
+<p id="setupMessage"></p>
 </section>
 
-<!-- MAIN APPLICATION -->
 <div id="app" class="hidden">
+<aside class="sidebar">
+<div class="brand">♟ DARK <span>CHESS</span></div>
+<div class="sidebar-label">MENU</div>
+<nav>
+<button class="nav-button active" data-page="home">⌂ Main</button>
+<button class="nav-button" data-page="friends">♧ Friends <span id="sideRequestCount" class="nav-count hidden">0</span></button>
+<button class="nav-button" data-page="profile">◉ Profile</button>
+</nav>
+<div class="sidebar-label">YOUR FRIENDS</div>
+<div id="sidebarFriends" class="sidebar-friends"></div>
+<div class="sidebar-bottom">
+<div class="sidebar-user">
+<img id="sideAvatar" class="avatar" alt="">
+<div class="sidebar-user-info">
+<strong id="sideDisplayName">Player</strong>
+<span id="sideUsername">@username</span>
+</div>
+</div>
+<button id="signOutButton" class="nav-button">↪ Sign out</button>
+</div>
+</aside>
 
-  <aside class="sidebar">
-    <div class="brand">♟ DARK <span>CHESS</span></div>
+<div class="main-area">
+<header class="topbar">
+<h2 id="pageTitle">Main</h2>
+<span class="muted small">DARK CHESS · ONLINE</span>
+</header>
+<main class="content">
 
-    <div class="sidebar-label">MENU</div>
-    <nav>
-      <button class="nav-button active" data-page="home">
-        <span class="nav-icon">⌂</span> Main
-      </button>
+<section id="page-home" class="page active">
+<div class="panel welcome">
+<div class="welcome-mark">♟</div>
+<h1 id="welcomeTitle">Welcome to Dark Chess</h1>
+<p>Find your friends, challenge them, and play chess online together.</p>
+<button class="primary" data-goto="friends">Find friends</button>
+</div>
+<div class="two-column">
+<section class="panel">
+<h2>♧ Your friends</h2>
+<p class="muted small">Players you've connected with.</p>
+<h1 id="homeFriendCount">0</h1>
+<button class="secondary" data-goto="friends">Open friends</button>
+</section>
+<section class="panel">
+<h2>♢ Friend requests</h2>
+<p class="muted small">Requests waiting for your response.</p>
+<h1 id="homeRequestCount">0</h1>
+<button class="secondary" data-goto="friends">View requests</button>
+</section>
+</div>
+<section class="panel">
+<h2>♟ Chess invitations</h2>
+<div id="homeInvites"><div class="empty-state">No chess invitations yet.</div></div>
+</section>
+<section class="panel">
+<h2>Your matches</h2>
+<p class="muted">Challenge a friend to start a live chess match.</p>
+</section>
+</section>
 
-      <button class="nav-button" data-page="friends">
-        <span class="nav-icon">♧</span> Friends
-        <span id="sideRequestCount" class="nav-count hidden">0</span>
-      </button>
+<section id="page-friends" class="page">
+<div class="page-heading"><h1>Friends</h1><p>Find players, manage requests, and challenge friends.</p></div>
+<section class="panel">
+<h2>＋ Add a friend</h2>
+<p class="muted small">Search using someone's exact username.</p>
+<input id="searchUsername" maxlength="20" placeholder="Enter username">
+<button id="searchButton" class="primary">Search players</button>
+<p id="searchMessage"></p>
+<div id="profilePreview" class="hidden">
+<div class="person">
+<img id="previewAvatar" class="avatar large" alt="">
+<div class="person-info"><strong id="previewDisplayName"></strong><span id="previewUsername" class="muted small"></span></div>
+</div>
+<button id="sendRequest" class="primary">Send friend request</button>
+</div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>Friend requests</h2><span class="badge" id="requestCount">0</span></div>
+<div id="notifications"><div class="empty-state">No pending friend requests.</div></div>
+</section>
+<section class="panel">
+<div class="section-title"><h2>My friends</h2><span class="badge" id="friendCount">0 friends</span></div>
+<div id="friendsList"><div class="empty-state">You haven't added any friends yet.</div></div>
+</section>
+</section>
 
-      <button class="nav-button" data-page="profile">
-        <span class="nav-icon">◉</span> Profile
-      </button>
-    </nav>
+<section id="page-profile" class="page">
+<div class="page-heading"><h1>Your profile</h1><p>Manage how other players see you.</p></div>
+<section class="panel">
+<div class="profile-card">
+<img id="profileAvatar" class="avatar large" alt="">
+<div class="profile-details">
+<h2 id="profileDisplayName">Player</h2>
+<p id="profileUsername" class="muted">@username</p>
+<p id="profileEmail" class="muted small"></p>
+</div>
+</div>
+</section>
+<section class="panel">
+<h2>Edit profile</h2>
+<label class="form-label">Display name</label>
+<input id="editDisplayName" maxlength="30">
+<label class="form-label">Username</label>
+<input id="editUsername" maxlength="20">
+<p class="help">3–20 characters. Letters, numbers, spaces, underscores and hyphens.</p>
+<button id="saveProfile" class="primary">Save changes</button>
+<p id="profileMessage"></p>
+</section>
+</section>
 
-    <div class="sidebar-label">YOUR FRIENDS</div>
-    <div id="sidebarFriends" class="sidebar-friends">
-      <p class="muted small" style="padding:0 10px">No friends yet.</p>
-    </div>
-
-    <div class="sidebar-bottom">
-      <div class="sidebar-user">
-        <img id="sideAvatar" class="avatar" alt="Your avatar">
-        <div class="sidebar-user-info">
-          <strong id="sideDisplayName">Player</strong>
-          <span id="sideUsername">@username</span>
-        </div>
-      </div>
-      <button id="signOutButton" class="nav-button">
-        <span class="nav-icon">↪</span> Sign out
-      </button>
-    </div>
-  </aside>
-
-  <div class="main-area">
-    <header class="topbar">
-      <h2 id="pageTitle">Main</h2>
-      <span class="muted small">DARK CHESS · ONLINE</span>
-    </header>
-
-    <main class="content">
-
-      <!-- MAIN PAGE -->
-      <section id="page-home" class="page active">
-        <div class="panel welcome">
-          <div class="welcome-mark">♟</div>
-          <h1 id="welcomeTitle">Welcome to Dark Chess</h1>
-          <p>
-            Your chess space. Find friends, build your friends list,
-            and get ready to play.
-          </p>
-          <button class="primary" data-goto="friends">Find friends</button>
-        </div>
-
-        <div class="two-column">
-          <section class="panel">
-            <h2>♧ Your friends</h2>
-            <p class="muted small">Players you've connected with.</p>
-            <h1 id="homeFriendCount">0</h1>
-            <span class="muted small">Friends</span>
-            <p><button class="secondary" data-goto="friends">Open friends</button></p>
-          </section>
-
-          <section class="panel">
-            <h2>♢ Friend requests</h2>
-            <p class="muted small">Requests waiting for your response.</p>
-            <h1 id="homeRequestCount">0</h1>
-            <span class="muted small">Pending requests</span>
-            <p><button class="secondary" data-goto="friends">View requests</button></p>
-          </section>
-        </div>
-
-        <section class="panel">
-          <h2>Chess matches</h2>
-          <p class="muted">
-            Your match area will go here. Once the chess game is connected,
-            you can invite friends to play from this page.
-          </p>
-        </section>
-      </section>
-
-      <!-- FRIENDS PAGE -->
-      <section id="page-friends" class="page">
-        <div class="page-heading">
-          <h1>Friends</h1>
-          <p>Find players, manage requests, and see your friends.</p>
-        </div>
-
-        <section class="panel">
-          <h2>＋ Add a friend</h2>
-          <p class="muted small">Search using someone's exact username.</p>
-          <input id="searchUsername" maxlength="20" placeholder="Enter username">
-          <button id="searchButton" class="primary">Search players</button>
-          <p id="searchMessage"></p>
-
-          <div id="profilePreview" class="hidden">
-            <div class="person">
-              <img id="previewAvatar" class="avatar large" alt="Player avatar">
-              <div class="person-info">
-                <strong id="previewDisplayName"></strong>
-                <span id="previewUsername" class="muted small"></span>
-              </div>
-            </div>
-            <button id="sendRequest" class="primary">Send friend request</button>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="section-title">
-            <h2>Friend requests</h2>
-            <span class="badge" id="requestCount">0</span>
-          </div>
-          <div id="notifications">
-            <div class="empty-state">
-              <div class="empty-icon">♧</div>
-              No pending friend requests.
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="section-title">
-            <h2>My friends</h2>
-            <span class="badge" id="friendCount">0 friends</span>
-          </div>
-          <div id="friendsList">
-            <div class="empty-state">
-              <div class="empty-icon">♙</div>
-              You haven't added any friends yet.
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <!-- PROFILE PAGE -->
-      <section id="page-profile" class="page">
-        <div class="page-heading">
-          <h1>Your profile</h1>
-          <p>Manage how other players see you.</p>
-        </div>
-
-        <section class="panel">
-          <div class="profile-card">
-            <img id="profileAvatar" class="avatar large" alt="Your profile picture">
-            <div class="profile-details">
-              <h2 id="profileDisplayName">Player</h2>
-              <p id="profileUsername" class="muted">@username</p>
-              <p id="profileEmail" class="muted small"></p>
-            </div>
-            <span class="badge">DARK CHESS PLAYER</span>
-          </div>
-        </section>
-
-        <section class="panel">
-          <h2>Edit profile</h2>
-          <p class="muted small">
-            Your display name is what people see. Your username is how
-            other players search for you.
-          </p>
-
-          <label class="form-label" for="editDisplayName">Display name</label>
-          <input id="editDisplayName" maxlength="30" placeholder="Your display name">
-          <p class="help-text">This can be changed whenever you like.</p>
-
-          <label class="form-label" for="editUsername">Username</label>
-          <input id="editUsername" maxlength="20" placeholder="Your unique username">
-          <p class="help-text">3–20 characters. Letters, numbers, spaces, underscores and hyphens. Usernames are not case-sensitive.</p>
-
-          <button id="saveProfile" class="primary">Save changes</button>
-          <p id="profileMessage"></p>
-        </section>
-      </section>
-
-    </main>
-    <footer>DARK CHESS · ONLINE</footer>
-  </div>
+</main>
+<footer>DARK CHESS · ONLINE</footer>
+</div>
 </div>
 
 <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getDatabase,ref,get,set,update,remove,onValue,push} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  onAuthStateChanged,
-  signOut,
-  updateProfile
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
-  getDatabase,
-  ref,
-  get,
-  set,
-  update,
-  remove,
-  onValue
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
-  authDomain: "dark-chess-online-6763c.firebaseapp.com",
-  databaseURL: "https://dark-chess-online-6763c-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "dark-chess-online-6763c",
-  storageBucket: "dark-chess-online-6763c.firebasestorage.app",
-  messagingSenderId: "1058184025627",
-  appId: "1:1058184025627:web:34e93e7050d52beff38abe",
-  measurementId: "G-6854WCXEFW"
+const firebaseConfig={
+apiKey:"AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
+authDomain:"dark-chess-online-6763c.firebaseapp.com",
+databaseURL:"https://dark-chess-online-6763c-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:"dark-chess-online-6763c",
+storageBucket:"dark-chess-online-6763c.firebasestorage.app",
+messagingSenderId:"1058184025627",
+appId:"1:1058184025627:web:34e93e7050d52beff38abe",
+measurementId:"G-6854WCXEFW"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
-const provider = new GoogleAuthProvider();
-
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const provider=new GoogleAuthProvider();
 provider.setCustomParameters({prompt:"select_account"});
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let currentUser=null,myProfile=null,previewUser=null;
+let incomingRequests={},myFriends={},incomingInvites={};
+let stopRequests=null,stopFriends=null,stopInvites=null;
 
-let currentUser = null;
-let myProfile = null;
-let previewUser = null;
-let stopRequests = null;
-let stopFriends = null;
-let incomingRequests = {};
-let myFriends = {};
-
-function cleanUsername(name){
-  return name.trim().toLowerCase();
-}
-
-function validUsername(name){
-  return name.length >= 3 &&
-    name.length <= 20 &&
-    /^[a-zA-Z0-9 _-]+$/.test(name);
-}
-
-function validDisplayName(name){
-  return name.length >= 1 && name.length <= 30;
-}
-
-function showMessage(id,message,type="error"){
-  $(id).textContent = message;
-  $(id).className = type;
-}
-
-function setImage(element,url){
-  if(url){
-    element.src = url;
-  }else{
-    element.removeAttribute("src");
-  }
-}
-
-function stopListeners(){
-  if(stopRequests) stopRequests();
-  if(stopFriends) stopFriends();
-  stopRequests = null;
-  stopFriends = null;
-}
-
-function showApp(){
-  $("login").classList.add("hidden");
-  $("setup").classList.add("hidden");
-  $("app").classList.remove("hidden");
-}
-
-function showLogin(){
-  $("app").classList.add("hidden");
-  $("setup").classList.add("hidden");
-  $("login").classList.remove("hidden");
-}
-
-function showSetup(){
-  $("app").classList.add("hidden");
-  $("login").classList.add("hidden");
-  $("setup").classList.remove("hidden");
-}
+function cleanUsername(s){return s.trim().toLowerCase()}
+function validUsername(s){return s.length>=3&&s.length<=20&&/^[a-zA-Z0-9 _-]+$/.test(s)}
+function validDisplayName(s){return s.length>=1&&s.length<=30}
+function msg(id,text,type="error"){$(id).textContent=text;$(id).className=type}
+function setImage(el,url){if(url)el.src=url;else el.removeAttribute("src")}
+function stopListeners(){[stopRequests,stopFriends,stopInvites].forEach(fn=>{if(fn)fn()});stopRequests=stopFriends=stopInvites=null}
+function showLogin(){$("app").classList.add("hidden");$("setup").classList.add("hidden");$("login").classList.remove("hidden")}
+function showSetup(){$("app").classList.add("hidden");$("login").classList.add("hidden");$("setup").classList.remove("hidden")}
+function showApp(){$("login").classList.add("hidden");$("setup").classList.add("hidden");$("app").classList.remove("hidden")}
 
 function openPage(page){
-  document.querySelectorAll(".page").forEach(section=>{
-    section.classList.toggle("active",section.id==="page-"+page);
-  });
-
-  document.querySelectorAll(".nav-button[data-page]").forEach(button=>{
-    button.classList.toggle("active",button.dataset.page===page);
-  });
-
-  const titles = {
-    home:"Main",
-    friends:"Friends",
-    profile:"Profile"
-  };
-
-  $("pageTitle").textContent = titles[page] || "Main";
+document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id==="page-"+page));
+document.querySelectorAll(".nav-button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+$("pageTitle").textContent={home:"Main",friends:"Friends",profile:"Profile"}[page]||"Main";
 }
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>openPage(b.dataset.goto));
 
-document.querySelectorAll("[data-page]").forEach(button=>{
-  button.addEventListener("click",()=>openPage(button.dataset.page));
-});
-
-document.querySelectorAll("[data-goto]").forEach(button=>{
-  button.addEventListener("click",()=>openPage(button.dataset.goto));
-});
-
-// GOOGLE SIGN IN
-
-$("googleButton").onclick = async()=>{
-  $("googleButton").disabled = true;
-  $("loginMessage").textContent = "Signing in...";
-
-  try{
-    await signInWithPopup(auth,provider);
-  }catch(error){
-    console.error(error);
-    showMessage("loginMessage",error.message);
-  }finally{
-    $("googleButton").disabled = false;
-  }
+$("googleButton").onclick=async()=>{
+$("googleButton").disabled=true;
+msg("loginMessage","Signing in...","muted");
+try{await signInWithPopup(auth,provider)}
+catch(e){msg("loginMessage",e.message)}
+finally{$("googleButton").disabled=false}
 };
-
-// AUTH STATE
 
 onAuthStateChanged(auth,async user=>{
-  stopListeners();
-  currentUser = user;
-  myProfile = null;
-  incomingRequests = {};
-  myFriends = {};
-
-  if(!user){
-    showLogin();
-    return;
-  }
-
-  try{
-    const snapshot = await get(ref(db,"profiles/"+user.uid));
-
-    if(!currentUser || currentUser.uid !== user.uid) return;
-
-    if(!snapshot.exists()){
-      showSetup();
-      $("newDisplayName").value = user.displayName || "";
-      $("newUsername").value = "";
-      return;
-    }
-
-    myProfile = snapshot.val();
-
-    // Upgrade profiles made with the previous version.
-    if(!myProfile.displayName){
-      myProfile.displayName = user.displayName || myProfile.username || "Player";
-      await update(ref(db,"profiles/"+user.uid),{
-        displayName:myProfile.displayName
-      });
-    }
-
-    if(!myProfile.photoURL && user.photoURL){
-      myProfile.photoURL = user.photoURL;
-      await update(ref(db,"profiles/"+user.uid),{
-        photoURL:user.photoURL
-      });
-    }
-
-    showApp();
-    renderMyProfile();
-    listenRequests();
-    listenFriends();
-    openPage("home");
-
-  }catch(error){
-    console.error(error);
-    showSetup();
-    showMessage(
-      "setupMessage",
-      "Couldn't load your profile. Check your Firebase database rules."
-    );
-  }
+stopListeners();currentUser=user;myProfile=null;
+incomingRequests={};myFriends={};incomingInvites={};
+if(!user){showLogin();return}
+try{
+const snap=await get(ref(db,"profiles/"+user.uid));
+if(!currentUser||currentUser.uid!==user.uid)return;
+if(!snap.exists()){
+showSetup();$("newDisplayName").value=user.displayName||"";return;
+}
+myProfile=snap.val();
+if(!myProfile.displayName)myProfile.displayName=user.displayName||myProfile.username||"Player";
+if(!myProfile.photoURL&&user.photoURL)myProfile.photoURL=user.photoURL;
+await update(ref(db,"profiles/"+user.uid),{displayName:myProfile.displayName,photoURL:myProfile.photoURL||""});
+showApp();renderMyProfile();listenRequests();listenFriends();listenInvites();openPage("home");
+}catch(e){console.error(e);showSetup();msg("setupMessage","Couldn't load profile. Check your database rules.")}
 });
 
-// CREATE PROFILE
-
-$("createProfile").onclick = async()=>{
-  const displayName = $("newDisplayName").value.trim();
-  const username = $("newUsername").value.trim();
-  const normalized = cleanUsername(username);
-
-  if(!validDisplayName(displayName)){
-    showMessage("setupMessage","Enter a display name between 1 and 30 characters.");
-    return;
-  }
-
-  if(!validUsername(username)){
-    showMessage("setupMessage","Choose a username between 3 and 20 valid characters.");
-    return;
-  }
-
-  $("createProfile").disabled = true;
-
-  try{
-    const indexRef = ref(db,"usernameIndex/"+normalized);
-    const existing = await get(indexRef);
-
-    if(existing.exists() && existing.val() !== currentUser.uid){
-      showMessage("setupMessage","That username is already taken.");
-      return;
-    }
-
-    const profile = {
-      uid:currentUser.uid,
-      displayName,
-      username,
-      normalized,
-      photoURL:currentUser.photoURL || ""
-    };
-
-    const updates = {};
-    updates["profiles/"+currentUser.uid] = profile;
-    updates["usernameIndex/"+normalized] = currentUser.uid;
-
-    await update(ref(db),updates);
-    await updateProfile(currentUser,{displayName});
-
-    myProfile = profile;
-    showApp();
-    renderMyProfile();
-    listenRequests();
-    listenFriends();
-    openPage("home");
-
-  }catch(error){
-    console.error(error);
-    showMessage("setupMessage","Couldn't create profile: "+error.message);
-  }finally{
-    $("createProfile").disabled = false;
-  }
+$("createProfile").onclick=async()=>{
+const displayName=$("newDisplayName").value.trim();
+const username=$("newUsername").value.trim();
+const normalized=cleanUsername(username);
+if(!validDisplayName(displayName)){msg("setupMessage","Display name must be 1–30 characters.");return}
+if(!validUsername(username)){msg("setupMessage","Username must be 3–20 valid characters.");return}
+$("createProfile").disabled=true;
+try{
+const existing=await get(ref(db,"usernameIndex/"+normalized));
+if(existing.exists()&&existing.val()!==currentUser.uid){msg("setupMessage","Username already taken.");return}
+const profile={uid:currentUser.uid,displayName,username,normalized,photoURL:currentUser.photoURL||""};
+const updates={};
+updates["profiles/"+currentUser.uid]=profile;
+updates["usernameIndex/"+normalized]=currentUser.uid;
+await update(ref(db),updates);
+await updateProfile(currentUser,{displayName});
+myProfile=profile;showApp();renderMyProfile();listenRequests();listenFriends();listenInvites();openPage("home");
+}catch(e){msg("setupMessage","Couldn't create profile: "+e.message)}
+finally{$("createProfile").disabled=false}
 };
-
-// PROFILE DISPLAY
 
 function renderMyProfile(){
-  const displayName = myProfile.displayName || myProfile.username || "Player";
-  const username = myProfile.username || "";
-
-  $("welcomeTitle").textContent = "Welcome, "+displayName;
-  $("sideDisplayName").textContent = displayName;
-  $("sideUsername").textContent = "@"+username;
-
-  $("profileDisplayName").textContent = displayName;
-  $("profileUsername").textContent = "@"+username;
-  $("profileEmail").textContent = currentUser.email || "";
-
-  $("editDisplayName").value = displayName;
-  $("editUsername").value = username;
-
-  setImage($("sideAvatar"),myProfile.photoURL);
-  setImage($("profileAvatar"),myProfile.photoURL);
+const name=myProfile.displayName||myProfile.username||"Player";
+$("welcomeTitle").textContent="Welcome, "+name;
+$("sideDisplayName").textContent=name;
+$("sideUsername").textContent="@"+myProfile.username;
+$("profileDisplayName").textContent=name;
+$("profileUsername").textContent="@"+myProfile.username;
+$("profileEmail").textContent=currentUser.email||"";
+$("editDisplayName").value=name;
+$("editUsername").value=myProfile.username;
+setImage($("sideAvatar"),myProfile.photoURL);
+setImage($("profileAvatar"),myProfile.photoURL);
 }
 
-// SAVE PROFILE
-
-$("saveProfile").onclick = async()=>{
-  const displayName = $("editDisplayName").value.trim();
-  const username = $("editUsername").value.trim();
-  const normalized = cleanUsername(username);
-  const oldNormalized = myProfile.normalized || cleanUsername(myProfile.username);
-
-  if(!validDisplayName(displayName)){
-    showMessage("profileMessage","Enter a display name between 1 and 30 characters.");
-    return;
-  }
-
-  if(!validUsername(username)){
-    showMessage("profileMessage","Your username must be 3–20 valid characters.");
-    return;
-  }
-
-  $("saveProfile").disabled = true;
-
-  try{
-    const existing = await get(ref(db,"usernameIndex/"+normalized));
-
-    if(existing.exists() && existing.val() !== currentUser.uid){
-      showMessage("profileMessage","That username is already taken.");
-      return;
-    }
-
-    const updates = {};
-
-    updates["profiles/"+currentUser.uid+"/displayName"] = displayName;
-    updates["profiles/"+currentUser.uid+"/username"] = username;
-    updates["profiles/"+currentUser.uid+"/normalized"] = normalized;
-    updates["usernameIndex/"+normalized] = currentUser.uid;
-
-    if(oldNormalized !== normalized){
-      updates["usernameIndex/"+oldNormalized] = null;
-    }
-
-    await update(ref(db),updates);
-    await updateProfile(currentUser,{displayName});
-
-    myProfile.displayName = displayName;
-    myProfile.username = username;
-    myProfile.normalized = normalized;
-
-    renderMyProfile();
-    showMessage("profileMessage","Profile updated successfully!","success");
-
-  }catch(error){
-    console.error(error);
-    showMessage("profileMessage","Couldn't update profile: "+error.message);
-  }finally{
-    $("saveProfile").disabled = false;
-  }
+$("saveProfile").onclick=async()=>{
+const displayName=$("editDisplayName").value.trim();
+const username=$("editUsername").value.trim();
+const normalized=cleanUsername(username);
+const old=myProfile.normalized||cleanUsername(myProfile.username);
+if(!validDisplayName(displayName)){msg("profileMessage","Display name must be 1–30 characters.");return}
+if(!validUsername(username)){msg("profileMessage","Username must be 3–20 valid characters.");return}
+$("saveProfile").disabled=true;
+try{
+const existing=await get(ref(db,"usernameIndex/"+normalized));
+if(existing.exists()&&existing.val()!==currentUser.uid){msg("profileMessage","That username is taken.");return}
+const updates={};
+updates["profiles/"+currentUser.uid+"/displayName"]=displayName;
+updates["profiles/"+currentUser.uid+"/username"]=username;
+updates["profiles/"+currentUser.uid+"/normalized"]=normalized;
+updates["usernameIndex/"+normalized]=currentUser.uid;
+if(old!==normalized)updates["usernameIndex/"+old]=null;
+await update(ref(db),updates);
+await updateProfile(currentUser,{displayName});
+myProfile.displayName=displayName;myProfile.username=username;myProfile.normalized=normalized;
+renderMyProfile();msg("profileMessage","Profile updated!","success");
+}catch(e){msg("profileMessage","Update failed: "+e.message)}
+finally{$("saveProfile").disabled=false}
 };
 
-// SEARCH PLAYERS
-
-$("searchButton").onclick = async()=>{
-  const name = $("searchUsername").value.trim();
-  const normalized = cleanUsername(name);
-
-  $("profilePreview").classList.add("hidden");
-  previewUser = null;
-
-  if(!name){
-    showMessage("searchMessage","Enter a username first.","error");
-    return;
-  }
-
-  $("searchButton").disabled = true;
-  showMessage("searchMessage","Searching...","muted");
-
-  try{
-    const indexSnap = await get(ref(db,"usernameIndex/"+normalized));
-
-    if(!indexSnap.exists()){
-      showMessage("searchMessage","No player found with that username.","error");
-      return;
-    }
-
-    const uid = indexSnap.val();
-
-    if(uid === currentUser.uid){
-      showMessage("searchMessage","That's your own username!","error");
-      return;
-    }
-
-    const profileSnap = await get(ref(db,"profiles/"+uid));
-
-    if(!profileSnap.exists()){
-      showMessage("searchMessage","This profile is unavailable.","error");
-      return;
-    }
-
-    previewUser = profileSnap.val();
-
-    const friendSnap = await get(ref(db,"friends/"+currentUser.uid+"/"+uid));
-    const incomingSnap = await get(ref(db,"requests/"+currentUser.uid+"/"+uid));
-    const outgoingSnap = await get(ref(db,"requests/"+uid+"/"+currentUser.uid));
-
-    setImage($("previewAvatar"),previewUser.photoURL);
-    $("previewDisplayName").textContent = previewUser.displayName || previewUser.username;
-    $("previewUsername").textContent = "@"+previewUser.username;
-    $("profilePreview").classList.remove("hidden");
-
-    const button = $("sendRequest");
-    button.disabled = false;
-
-    if(friendSnap.exists()){
-      button.textContent = "Already friends";
-      button.disabled = true;
-    }else if(outgoingSnap.exists()){
-      button.textContent = "Request already sent";
-      button.disabled = true;
-    }else if(incomingSnap.exists()){
-      button.textContent = "They requested you — check requests";
-      button.disabled = true;
-    }else{
-      button.textContent = "Send friend request";
-    }
-
-    showMessage("searchMessage","Player found!","success");
-
-  }catch(error){
-    console.error(error);
-    showMessage("searchMessage","Search failed: "+error.message);
-  }finally{
-    $("searchButton").disabled = false;
-  }
+$("searchButton").onclick=async()=>{
+const name=$("searchUsername").value.trim(),normalized=cleanUsername(name);
+$("profilePreview").classList.add("hidden");previewUser=null;
+if(!name){msg("searchMessage","Enter a username.");return}
+$("searchButton").disabled=true;msg("searchMessage","Searching...","muted");
+try{
+const index=await get(ref(db,"usernameIndex/"+normalized));
+if(!index.exists()){msg("searchMessage","No player found.");return}
+const uid=index.val();
+if(uid===currentUser.uid){msg("searchMessage","That's your own username.");return}
+const snap=await get(ref(db,"profiles/"+uid));
+if(!snap.exists()){msg("searchMessage","Profile unavailable.");return}
+previewUser=snap.val();
+const [friend,incoming,outgoing]=await Promise.all([
+get(ref(db,"friends/"+currentUser.uid+"/"+uid)),
+get(ref(db,"requests/"+currentUser.uid+"/"+uid)),
+get(ref(db,"requests/"+uid+"/"+currentUser.uid))
+]);
+setImage($("previewAvatar"),previewUser.photoURL);
+$("previewDisplayName").textContent=previewUser.displayName||previewUser.username;
+$("previewUsername").textContent="@"+previewUser.username;
+$("profilePreview").classList.remove("hidden");
+const b=$("sendRequest");b.disabled=false;b.textContent="Send friend request";
+if(friend.exists()){b.disabled=true;b.textContent="Already friends"}
+else if(outgoing.exists()){b.disabled=true;b.textContent="Request already sent"}
+else if(incoming.exists()){b.disabled=true;b.textContent="They requested you — check requests"}
+msg("searchMessage","Player found!","success");
+}catch(e){msg("searchMessage","Search failed: "+e.message)}
+finally{$("searchButton").disabled=false}
 };
 
-// SEND FRIEND REQUEST
-
-$("sendRequest").onclick = async()=>{
-  if(!previewUser || !currentUser) return;
-
-  const button = $("sendRequest");
-  button.disabled = true;
-
-  try{
-    const uid = previewUser.uid;
-
-    const friendSnap = await get(ref(db,"friends/"+currentUser.uid+"/"+uid));
-    if(friendSnap.exists()){
-      showMessage("searchMessage","You are already friends.","muted");
-      return;
-    }
-
-    const existingRequest = await get(ref(db,"requests/"+uid+"/"+currentUser.uid));
-    if(existingRequest.exists()){
-      showMessage("searchMessage","You already sent this request.","muted");
-      return;
-    }
-
-    const reverseRequest = await get(ref(db,"requests/"+currentUser.uid+"/"+uid));
-    if(reverseRequest.exists()){
-      showMessage("searchMessage","This player has already requested you. Accept their request below.","muted");
-      return;
-    }
-
-    const request = {
-      fromUid:currentUser.uid,
-      toUid:uid,
-      fromName:myProfile.displayName,
-      fromUsername:myProfile.username,
-      fromPhoto:myProfile.photoURL || "",
-      createdAt:Date.now()
-    };
-
-    await set(ref(db,"requests/"+uid+"/"+currentUser.uid),request);
-
-    button.textContent = "Request sent!";
-    showMessage("searchMessage","Friend request sent!","success");
-
-  }catch(error){
-    console.error(error);
-    showMessage("searchMessage","Couldn't send request: "+error.message);
-    button.disabled = false;
-  }
+$("sendRequest").onclick=async()=>{
+if(!previewUser)return;
+const b=$("sendRequest");b.disabled=true;
+try{
+const uid=previewUser.uid;
+const [friend,outgoing,incoming]=await Promise.all([
+get(ref(db,"friends/"+currentUser.uid+"/"+uid)),
+get(ref(db,"requests/"+uid+"/"+currentUser.uid)),
+get(ref(db,"requests/"+currentUser.uid+"/"+uid))
+]);
+if(friend.exists()||outgoing.exists()||incoming.exists()){msg("searchMessage","You already have a connection or request.");return}
+await set(ref(db,"requests/"+uid+"/"+currentUser.uid),{
+fromUid:currentUser.uid,toUid:uid,fromName:myProfile.displayName,
+fromUsername:myProfile.username,fromPhoto:myProfile.photoURL||"",createdAt:Date.now()
+});
+b.textContent="Request sent!";
+msg("searchMessage","Friend request sent!","success");
+}catch(e){msg("searchMessage","Couldn't send request: "+e.message);b.disabled=false}
 };
-
-// INCOMING REQUESTS
 
 function listenRequests(){
-  stopRequests = onValue(
-    ref(db,"requests/"+currentUser.uid),
-    snapshot=>{
-      incomingRequests = snapshot.val() || {};
-      renderRequests();
-      updateCounts();
-    },
-    error=>{
-      console.error(error);
-      $("notifications").textContent = "Could not load friend requests.";
-    }
-  );
+stopRequests=onValue(ref(db,"requests/"+currentUser.uid),s=>{
+incomingRequests=s.val()||{};renderRequests();updateCounts();
+});
 }
-
 function renderRequests(){
-  const list = $("notifications");
-  list.replaceChildren();
-
-  const entries = Object.entries(incomingRequests);
-
-  if(!entries.length){
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.innerHTML = '<div class="empty-icon">♧</div>No pending friend requests.';
-    list.append(empty);
-    return;
-  }
-
-  entries.forEach(([senderUid,request])=>{
-    const row = document.createElement("div");
-    row.className = "person";
-
-    const img = document.createElement("img");
-    img.className = "avatar";
-    img.alt = "Player avatar";
-    setImage(img,request.fromPhoto);
-
-    const info = document.createElement("div");
-    info.className = "person-info";
-
-    const name = document.createElement("strong");
-    name.textContent = request.fromName || "Chess player";
-
-    const username = document.createElement("span");
-    username.className = "muted small";
-    username.textContent = "@"+(request.fromUsername || "player");
-
-    info.append(name,username);
-
-    const actions = document.createElement("div");
-    actions.className = "person-actions";
-
-    const accept = document.createElement("button");
-    accept.className = "accept";
-    accept.textContent = "Accept";
-    accept.onclick = ()=>acceptRequest(senderUid,accept);
-
-    const reject = document.createElement("button");
-    reject.className = "reject";
-    reject.textContent = "Deny";
-    reject.onclick = ()=>rejectRequest(senderUid,reject);
-
-    actions.append(accept,reject);
-    row.append(img,info,actions);
-    list.append(row);
-  });
+const list=$("notifications");list.replaceChildren();
+const entries=Object.entries(incomingRequests);
+if(!entries.length){list.innerHTML='<div class="empty-state">No pending friend requests.</div>';return}
+entries.forEach(([uid,r])=>{
+const row=document.createElement("div");row.className="person";
+const img=document.createElement("img");img.className="avatar";setImage(img,r.fromPhoto);
+const info=document.createElement("div");info.className="person-info";
+const name=document.createElement("strong");name.textContent=r.fromName||"Player";
+const username=document.createElement("span");username.className="muted small";username.textContent="@"+(r.fromUsername||"player");
+info.append(name,username);
+const actions=document.createElement("div");actions.className="person-actions";
+const a=document.createElement("button");a.className="accept";a.textContent="Accept";a.onclick=()=>acceptRequest(uid,a);
+const d=document.createElement("button");d.className="reject";d.textContent="Deny";d.onclick=()=>rejectRequest(uid,d);
+actions.append(a,d);row.append(img,info,actions);list.append(row);
+});
 }
-
-// ACCEPT REQUEST
-
-async function acceptRequest(senderUid,button){
-  button.disabled = true;
-
-  try{
-    const requestRef = ref(db,"requests/"+currentUser.uid+"/"+senderUid);
-    const requestSnap = await get(requestRef);
-
-    if(!requestSnap.exists()) return;
-
-    const senderProfileSnap = await get(ref(db,"profiles/"+senderUid));
-
-    if(!senderProfileSnap.exists()){
-      await remove(requestRef);
-      return;
-    }
-
-    const senderProfile = senderProfileSnap.val();
-
-    const updates = {};
-
-    updates["friends/"+currentUser.uid+"/"+senderUid] = {
-      uid:senderUid,
-      displayName:senderProfile.displayName || senderProfile.username,
-      username:senderProfile.username,
-      photoURL:senderProfile.photoURL || ""
-    };
-
-    updates["friends/"+senderUid+"/"+currentUser.uid] = {
-      uid:currentUser.uid,
-      displayName:myProfile.displayName,
-      username:myProfile.username,
-      photoURL:myProfile.photoURL || ""
-    };
-
-    updates["requests/"+currentUser.uid+"/"+senderUid] = null;
-
-    await update(ref(db),updates);
-
-  }catch(error){
-    console.error(error);
-    alert("Couldn't accept request: "+error.message);
-    button.disabled = false;
-  }
+async function acceptRequest(uid,b){
+b.disabled=true;
+try{
+const snap=await get(ref(db,"profiles/"+uid));
+if(!snap.exists())throw Error("Player profile unavailable");
+const p=snap.val(),updates={};
+updates["friends/"+currentUser.uid+"/"+uid]={uid,displayName:p.displayName,username:p.username,photoURL:p.photoURL||""};
+updates["friends/"+uid+"/"+currentUser.uid]={uid:currentUser.uid,displayName:myProfile.displayName,username:myProfile.username,photoURL:myProfile.photoURL||""};
+updates["requests/"+currentUser.uid+"/"+uid]=null;
+await update(ref(db),updates);
+}catch(e){alert("Couldn't accept: "+e.message);b.disabled=false}
 }
-
-// DENY REQUEST
-
-async function rejectRequest(senderUid,button){
-  button.disabled = true;
-
-  try{
-    await remove(ref(db,"requests/"+currentUser.uid+"/"+senderUid));
-  }catch(error){
-    console.error(error);
-    alert("Couldn't deny request: "+error.message);
-    button.disabled = false;
-  }
+async function rejectRequest(uid,b){
+b.disabled=true;
+try{await remove(ref(db,"requests/"+currentUser.uid+"/"+uid))}
+catch(e){alert(e.message);b.disabled=false}
 }
-
-// FRIENDS
 
 function listenFriends(){
-  stopFriends = onValue(
-    ref(db,"friends/"+currentUser.uid),
-    snapshot=>{
-      myFriends = snapshot.val() || {};
-      renderFriends();
-      renderSidebarFriends();
-      updateCounts();
-    },
-    error=>{
-      console.error(error);
-      $("friendsList").textContent = "Could not load friends.";
-    }
-  );
+stopFriends=onValue(ref(db,"friends/"+currentUser.uid),s=>{
+myFriends=s.val()||{};renderFriends();renderSidebarFriends();updateCounts();
+});
 }
-
 function renderFriends(){
-  const list = $("friendsList");
-  list.replaceChildren();
-
-  const entries = Object.entries(myFriends);
-
-  $("friendCount").textContent =
-    entries.length+" "+(entries.length===1?"friend":"friends");
-
-  if(!entries.length){
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.innerHTML = '<div class="empty-icon">♙</div>You haven\'t added any friends yet.';
-    list.append(empty);
-    return;
-  }
-
-  entries.forEach(([uid,friend])=>{
-    const row = document.createElement("div");
-    row.className = "person";
-
-    const img = document.createElement("img");
-    img.className = "avatar";
-    img.alt = "Friend avatar";
-    setImage(img,friend.photoURL);
-
-    const info = document.createElement("div");
-    info.className = "person-info";
-
-    const name = document.createElement("strong");
-    name.textContent = friend.displayName || friend.username || "Chess player";
-
-    const username = document.createElement("span");
-    username.className = "muted small";
-    username.textContent = "@"+(friend.username || "player");
-
-    info.append(name,username);
-    row.append(img,info);
-    list.append(row);
-  });
+const list=$("friendsList");list.replaceChildren();
+const entries=Object.entries(myFriends);
+$("friendCount").textContent=entries.length+" friends";
+if(!entries.length){list.innerHTML='<div class="empty-state">You have no friends yet.</div>';return}
+entries.forEach(([uid,f])=>{
+const row=document.createElement("div");row.className="person";
+const img=document.createElement("img");img.className="avatar";setImage(img,f.photoURL);
+const info=document.createElement("div");info.className="person-info";
+const name=document.createElement("strong");name.textContent=f.displayName||f.username;
+const username=document.createElement("span");username.className="muted small";username.textContent="@"+f.username;
+info.append(name,username);
+const actions=document.createElement("div");actions.className="person-actions";
+const challenge=document.createElement("button");challenge.className="primary";challenge.textContent="♟ Challenge";
+challenge.onclick=()=>challengeFriend(uid,f,challenge);
+actions.append(challenge);row.append(img,info,actions);list.append(row);
+});
 }
-
 function renderSidebarFriends(){
-  const list = $("sidebarFriends");
-  list.replaceChildren();
-
-  const entries = Object.entries(myFriends);
-
-  if(!entries.length){
-    const empty = document.createElement("p");
-    empty.className = "muted small";
-    empty.style.padding = "0 10px";
-    empty.textContent = "No friends yet.";
-    list.append(empty);
-    return;
-  }
-
-  entries.slice(0,12).forEach(([uid,friend])=>{
-    const row = document.createElement("div");
-    row.className = "sidebar-friend";
-
-    const img = document.createElement("img");
-    img.className = "mini-avatar";
-    img.alt = "";
-    setImage(img,friend.photoURL);
-
-    const name = document.createElement("span");
-    name.textContent = friend.displayName || friend.username || "Player";
-
-    row.append(img,name);
-    list.append(row);
-  });
+const list=$("sidebarFriends");list.replaceChildren();
+const entries=Object.entries(myFriends);
+if(!entries.length){list.textContent="No friends yet.";return}
+entries.slice(0,12).forEach(([uid,f])=>{
+const row=document.createElement("div");row.className="sidebar-friend";
+const img=document.createElement("img");img.className="mini-avatar";setImage(img,f.photoURL);
+const name=document.createElement("span");name.textContent=f.displayName||f.username;
+row.append(img,name);list.append(row);
+});
 }
-
-// COUNTS
-
 function updateCounts(){
-  const requestTotal = Object.keys(incomingRequests).length;
-  const friendTotal = Object.keys(myFriends).length;
-
-  $("requestCount").textContent = requestTotal;
-  $("homeRequestCount").textContent = requestTotal;
-  $("homeFriendCount").textContent = friendTotal;
-
-  const sideCount = $("sideRequestCount");
-  sideCount.textContent = requestTotal;
-  sideCount.classList.toggle("hidden",requestTotal===0);
+const r=Object.keys(incomingRequests).length,f=Object.keys(myFriends).length;
+$("requestCount").textContent=r;$("homeRequestCount").textContent=r;$("homeFriendCount").textContent=f;
+$("sideRequestCount").textContent=r;$("sideRequestCount").classList.toggle("hidden",!r);
 }
 
-// SIGN OUT
-
-$("signOutButton").onclick = async()=>{
-  try{
-    stopListeners();
-    await signOut(auth);
-  }catch(error){
-    console.error(error);
-    alert("Sign out failed: "+error.message);
-  }
+// CHALLENGE A FRIEND
+async function challengeFriend(uid,friend,button){
+button.disabled=true;
+try{
+const roomRef=push(ref(db,"games"));
+const roomId=roomRef.key;
+const room={
+roomId,whiteUid:currentUser.uid,blackUid:uid,
+whiteName:myProfile.displayName,blackName:friend.displayName||friend.username,
+fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+pgn:"",turn:"w",status:"waiting",createdAt:Date.now()
 };
+await set(roomRef,room);
+await set(ref(db,"gameInvites/"+uid+"/"+roomId),{
+roomId,fromUid:currentUser.uid,fromName:myProfile.displayName,
+fromUsername:myProfile.username,createdAt:Date.now()
+});
+location.href="game.html?room="+encodeURIComponent(roomId);
+}catch(e){alert("Couldn't send challenge: "+e.message);button.disabled=false}
+}
 
+// GAME INVITATIONS
+function listenInvites(){
+stopInvites=onValue(ref(db,"gameInvites/"+currentUser.uid),s=>{
+incomingInvites=s.val()||{};renderInvites();
+});
+}
+function renderInvites(){
+const list=$("homeInvites");list.replaceChildren();
+const entries=Object.entries(incomingInvites);
+if(!entries.length){list.innerHTML='<div class="empty-state">No chess invitations yet.</div>';return}
+entries.forEach(([roomId,invite])=>{
+const row=document.createElement("div");row.className="person";
+const info=document.createElement("div");info.className="person-info";
+const name=document.createElement("strong");name.textContent=invite.fromName+" challenged you!";
+const detail=document.createElement("span");detail.className="muted small";detail.textContent="Chess match invitation";
+info.append(name,detail);
+const actions=document.createElement("div");actions.className="person-actions";
+const accept=document.createElement("button");accept.className="accept";accept.textContent="Accept";
+accept.onclick=()=>acceptInvite(roomId,accept);
+const decline=document.createElement("button");decline.className="reject";decline.textContent="Decline";
+decline.onclick=()=>declineInvite(roomId,decline);
+actions.append(accept,decline);row.append(info,actions);list.append(row);
+});
+}
+async function acceptInvite(roomId,b){
+b.disabled=true;
+try{
+const roomSnap=await get(ref(db,"games/"+roomId));
+if(!roomSnap.exists())throw Error("This game no longer exists.");
+await update(ref(db,"games/"+roomId),{status:"active",startedAt:Date.now()});
+await remove(ref(db,"gameInvites/"+currentUser.uid+"/"+roomId));
+location.href="game.html?room="+encodeURIComponent(roomId);
+}catch(e){alert("Couldn't join game: "+e.message);b.disabled=false}
+}
+async function declineInvite(roomId,b){
+b.disabled=true;
+try{await remove(ref(db,"gameInvites/"+currentUser.uid+"/"+roomId))}
+catch(e){alert(e.message);b.disabled=false}
+}
+
+$("signOutButton").onclick=async()=>{stopListeners();await signOut(auth)};
 </script>
 </body>
 </html>
