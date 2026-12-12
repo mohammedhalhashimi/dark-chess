@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Chess</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #17191f;
+  color: #f0f0f0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 1050px;
+  padding: 28px 18px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #e6bd65;
+  letter-spacing: 1px;
+}
+
+.online {
+  color: #65cf91;
+  font-size: 13px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(220px, 1fr);
+  gap: 25px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.square {
+  border: none;
+  padding: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  aspect-ratio: 1;
+}
+
+.light { background: #eeeed2; }
+.dark { background: #769656; }
+
+.square.selected {
+  background: #baca44;
+}
+
+.square.hint::after {
+  content: "";
+  position: absolute;
+  width: 27%;
+  height: 27%;
+  background: #263d25;
+  opacity: .48;
+  border-radius: 50%;
+}
+
+.square.capture::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 5px solid #263d25;
+  opacity: .5;
+  border-radius: 50%;
+}
+
+.piece {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-size: clamp(25px, 7vw, 65px);
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.white-piece {
+  color: #fff;
+  text-shadow: 1px 2px 2px #333;
+}
+
+.black-piece {
+  color: #202020;
+  text-shadow: 0 1px 1px #fff8;
+}
+
+.panel {
+  background: #22252d;
+  border-radius: 10px;
+  padding: 20px;
+  height: fit-content;
+}
+
+.player {
+  background: #2b2f39;
+  padding: 13px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+
+.player.active {
+  border: 1px solid #e6bd65;
+}
+
+.player small {
+  color: #aaa;
+}
+
+.status {
+  padding: 15px 0;
+  font-weight: bold;
+  color: #e6bd65;
+}
+
+.moves {
+  max-height: 250px;
+  overflow-y: auto;
+  font-size: 14px;
+  color: #ccc;
+  line-height: 2;
+}
+
+button.control {
+  background: #383d48;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  cursor: pointer;
+  margin: 5px 3px 0 0;
+}
+
+button.control:hover {
+  background: #505766;
+}
+
+footer {
+  color: #777;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+@media(max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .app { padding: 15px 10px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">♛ DARK CHESS</div>
+  <div class="online">● READY TO PLAY</div>
+</header>
+
+<div class="layout">
+
+  <div>
+    <div class="player" id="blackPlayer">
+      <small>BLACK</small>
+      <div>♚ Player 2</div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="player active" id="whitePlayer">
+      <small>WHITE</small>
+      <div>♔ Player 1</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Game room</h2>
+    <div class="status" id="status">White to move</div>
+
+    <h3>Move history</h3>
+    <div class="moves" id="moves">
+      No moves yet.
+    </div>
+
+    <hr style="border-color:#393d47;margin:20px 0">
+
+    <button class="control" id="undo">↶ Undo</button>
+    <button class="control" id="restart">↻ Restart</button>
+    <button class="control" id="flip">⇅ Flip board</button>
+
+    <footer>
+      Dark Chess · Version 0.1
+    </footer>
+  </div>
+
+</div>
+</div>
+
+<script type="module">
+import { Chess } from
+  "https://esm.sh/chess.js@1.4.0";
+
+const chess = new Chess();
+
+const board = document.getElementById("board");
+const status = document.getElementById("status");
+const moves = document.getElementById("moves");
+
+const pieces = {
+  w: {k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
+  b: {k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+};
+
+let selected = null;
+let targets = [];
+let flipped = false;
+
+function render() {
+  board.innerHTML = "";
+
+  const files = flipped
+    ? ["h","g","f","e","d","c","b","a"]
+    : ["a","b","c","d","e","f","g","h"];
+
+  const ranks = flipped
+    ? [1,2,3,4,5,6,7,8]
+    : [8,7,6,5,4,3,2,1];
+
+  const position = chess.board();
+
+  for (const rank of ranks) {
+    for (const file of files) {
+      const square = file + rank;
+      const row = 8 - rank;
+      const col = file.charCodeAt(0) - 97;
+      const piece = position[row][col];
+
+      const el = document.createElement("button");
+      el.className = "square " +
+        ((row + col) % 2 === 0 ? "light" : "dark");
+
+      if (square === selected) el.classList.add("selected");
+
+      if (targets.some(m => m.to === square)) {
+        el.classList.add(piece ? "capture" : "hint");
+      }
+
+      if (piece) {
+        const span = document.createElement("span");
+        span.className = "piece " +
+          (piece.color === "w" ? "white-piece" : "black-piece");
+        span.textContent = pieces[piece.color][piece.type];
+        el.appendChild(span);
+      }
+
+      el.addEventListener("click", () => clickSquare(square));
+      board.appendChild(el);
+    }
+  }
+
+  updateStatus();
+  updateMoves();
+}
+
+function clickSquare(square) {
+  if (chess.isGameOver()) return;
+
+  const piece = chess.get(square);
+
+  if (selected) {
+    const move = targets.find(m => m.to === square);
+
+    if (move) {
+      try {
+        chess.move({
+          from: selected,
+          to: square,
+          promotion: "q"
+        });
+        selected = null;
+        targets = [];
+        render();
+        return;
+      } catch (e) {}
+    }
+  }
+
+  if (piece && piece.color === chess.turn()) {
+    selected = square;
+    targets = chess.moves({
+      square: square,
+      verbose: true
+    });
+  } else {
+    selected = null;
+    targets = [];
+  }
+
+  render();
+}
+
+function updateStatus() {
+  const turn = chess.turn() === "w" ? "White" : "Black";
+
+  document.getElementById("whitePlayer")
+    .classList.toggle("active", chess.turn() === "w");
+
+  document.getElementById("blackPlayer")
+    .classList.toggle("active", chess.turn() === "b");
+
+  if (chess.isCheckmate()) {
+    status.textContent = "Checkmate! " +
+      (chess.turn() === "w" ? "Black" : "White") + " wins!";
+  } else if (chess.isDraw()) {
+    status.textContent = "Game ended in a draw!";
+  } else {
+    status.textContent = turn + " to move" +
+      (chess.isCheck() ? " · CHECK!" : "");
+  }
+}
+
+function updateMoves() {
+  const history = chess.history();
+  if (!history.length) {
+    moves.textContent = "No moves yet.";
+    return;
+  }
+
+  const lines = [];
+  for (let i = 0; i < history.length; i += 2) {
+    lines.push(
+      `${Math.floor(i / 2) + 1}. ${history[i]} ${
+        history[i + 1] || ""
+      }`
+    );
+  }
+
+  moves.textContent = lines.join("\n");
+  moves.style.whiteSpace = "pre-wrap";
+}
+
+document.getElementById("undo").onclick = () => {
+  chess.undo();
+  selected = null;
+  targets = [];
+  render();
+};
+
+document.getElementById("restart").onclick = () => {
+  chess.reset();
+  selected = null;
+  targets = [];
+  render();
+};
+
+document.getElementById("flip").onclick = () => {
+  flipped = !flipped;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
