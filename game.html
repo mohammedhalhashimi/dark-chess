@@ -93,7 +93,7 @@ main{max-width:1050px;margin:25px auto;padding:0 18px;display:grid;grid-template
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getDatabase,ref,get,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {getDatabase,ref,get,update,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import {Chess} from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
 const firebaseConfig={
@@ -115,7 +115,7 @@ const $=id=>document.getElementById(id);
 
 let user=null,room=null,chess=new Chess();
 let myColor=null,flipped=false,selected=null,legalTargets=[];
-let busy=false,stopRoom=null;
+let busy=false,stopRoom=null,matchClosed=false;
 
 const pieces={
 wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
@@ -259,13 +259,26 @@ finally{busy=false}
 
 function watchRoom(){
 stopRoom=onValue(ref(db,"games/"+roomId),snapshot=>{
-if(!snapshot.exists()){showError("This game room doesn't exist.");return}
+if(!snapshot.exists()){showError("This match was cancelled or does not exist.");return}
 room=snapshot.val();
 if(room.whiteUid===user.uid)myColor="w";
 else if(room.blackUid===user.uid)myColor="b";
 else{showError("You are not a player in this game.");return}
+if(room.status==="finished")closeOpenMatch(room);
 render();
 });
+}
+
+// Clear the open-match state for both players when the game is over.
+function pairKeyFor(a,b){return [a,b].sort().join("__")}
+async function closeOpenMatch(data){
+if(matchClosed)return;
+matchClosed=true;
+const pairKey=pairKeyFor(data.whiteUid,data.blackUid);
+const updates={};
+updates["matches/"+pairKey+"/status"]="finished";
+updates["matches/"+pairKey+"/updatedAt"]=Date.now();
+try{await update(ref(db),updates)}catch(e){console.error(e)}
 }
 
 $("flipButton").onclick=()=>{flipped=!flipped;render()};
