@@ -2,44 +2,60 @@
   "rules": {
     ".read": false,
     ".write": false,
+
     "profiles": {
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+
     "usernameIndex": {
-      "$name": {
+      "$username": {
         ".read": "auth != null",
         ".write": "auth != null && (!data.exists() || data.val() === auth.uid)"
       }
     },
+
+    "requests": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid === $toUid",
+        "$fromUid": {
+          ".read": "auth != null && (auth.uid === $toUid || auth.uid === $fromUid)",
+          ".write": "auth != null && ((!data.exists() && auth.uid === $fromUid && newData.child('fromUid').val() === auth.uid && newData.child('toUid').val() === $toUid) || (data.exists() && auth.uid === $toUid && !newData.exists()))"
+        }
+      }
+    },
+
     "friends": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$friendUid": {
-          ".write": "auth != null && (auth.uid === $uid || auth.uid === $friendUid)"
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === $friendUid && root.child('requests').child($friendUid).child($uid).exists()))"
         }
       }
     },
-    "requests": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        "$fromUid": {
-          ".write": "auth != null"
-        }
+
+    "games": {
+      "$roomId": {
+        ".read": "auth != null && (data.child('whiteUid').val() === auth.uid || data.child('blackUid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('whiteUid').val() === auth.uid && newData.child('status').val() === 'waiting') || (data.exists() && (data.child('whiteUid').val() === auth.uid || data.child('blackUid').val() === auth.uid)))"
       }
     },
+
     "matches": {
       "$pairKey": {
         ".read": "auth != null && $pairKey.contains(auth.uid)",
-        ".write": "auth != null && $pairKey.contains(auth.uid)"
+        ".write": "auth != null && $pairKey.contains(auth.uid) && ((!data.exists() && (newData.child('whiteUid').val() === auth.uid || newData.child('blackUid').val() === auth.uid)) || data.exists())"
       }
     },
-    "games": {
-      "$gameId": {
-        ".read": "auth != null",
-        ".write": "auth != null"
+
+    "gameInvites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$roomId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('fromUid').val() === auth.uid) || (data.exists() && (auth.uid === $uid || data.child('fromUid').val() === auth.uid)))"
+        }
       }
     }
   }
