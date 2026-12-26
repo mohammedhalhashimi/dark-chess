@@ -22,6 +22,7 @@ input{width:100%;padding:13px;border-radius:9px;border:1px solid var(--border);b
 .small,.help{font-size:12px}
 .error{color:#ff8585}.success{color:#75d69a}
 .primary{background:white;color:#161a24;font-weight:bold}
+.tiny{font-size:11px;padding:7px 10px}
 .secondary{background:#30394e;color:white}
 .accept{background:var(--green);color:white}
 .reject{background:var(--red);color:white}
@@ -172,8 +173,8 @@ footer{text-align:center;color:#606a7e;padding:25px;font-size:11px}
 <div id="homeInvites"><div class="empty-state">No chess invitations yet.</div></div>
 </section>
 <section class="panel">
-<h2>Your matches</h2>
-<p class="muted">Challenge a friend to start a live chess match.</p>
+<h2>Your open matches</h2>
+<div id="homeMatches"><div class="empty-state">No open matches. Challenge a friend to start one.</div></div>
 </section>
 </section>
 
@@ -199,6 +200,7 @@ footer{text-align:center;color:#606a7e;padding:25px;font-size:11px}
 </section>
 <section class="panel">
 <div class="section-title"><h2>My friends</h2><span class="badge" id="friendCount">0 friends</span></div>
+<p id="matchMessage" class="small"></p>
 <div id="friendsList"><div class="empty-state">You haven't added any friends yet.</div></div>
 </section>
 </section>
@@ -235,7 +237,7 @@ footer{text-align:center;color:#606a7e;padding:25px;font-size:11px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getDatabase,ref,get,set,update,remove,onValue,push} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {getDatabase,ref,get,set,update,remove,onValue,runTransaction} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyBMxjTGoTI10AbIBAkAbyC5rgjNSf5-ZAg",
@@ -256,15 +258,15 @@ provider.setCustomParameters({prompt:"select_account"});
 const $=id=>document.getElementById(id);
 
 let currentUser=null,myProfile=null,previewUser=null;
-let incomingRequests={},myFriends={},incomingInvites={};
-let stopRequests=null,stopFriends=null,stopInvites=null;
+let incomingRequests={},myFriends={};
+let stopRequests=null,stopFriends=null;
 
 function cleanUsername(s){return s.trim().toLowerCase()}
 function validUsername(s){return s.length>=3&&s.length<=20&&/^[a-zA-Z0-9 _-]+$/.test(s)}
 function validDisplayName(s){return s.length>=1&&s.length<=30}
 function msg(id,text,type="error"){$(id).textContent=text;$(id).className=type}
 function setImage(el,url){if(url)el.src=url;else el.removeAttribute("src")}
-function stopListeners(){[stopRequests,stopFriends,stopInvites].forEach(fn=>{if(fn)fn()});stopRequests=stopFriends=stopInvites=null}
+function stopListeners(){[stopRequests,stopFriends].forEach(fn=>{if(fn)fn()});stopRequests=stopFriends=null;stopMatchListeners()}
 function showLogin(){$("app").classList.add("hidden");$("setup").classList.add("hidden");$("login").classList.remove("hidden")}
 function showSetup(){$("app").classList.add("hidden");$("login").classList.add("hidden");$("setup").classList.remove("hidden")}
 function showApp(){$("login").classList.add("hidden");$("setup").classList.add("hidden");$("app").classList.remove("hidden")}
@@ -287,7 +289,7 @@ finally{$("googleButton").disabled=false}
 
 onAuthStateChanged(auth,async user=>{
 stopListeners();currentUser=user;myProfile=null;
-incomingRequests={};myFriends={};incomingInvites={};
+incomingRequests={};myFriends={};
 if(!user){showLogin();return}
 try{
 const snap=await get(ref(db,"profiles/"+user.uid));
@@ -299,7 +301,7 @@ myProfile=snap.val();
 if(!myProfile.displayName)myProfile.displayName=user.displayName||myProfile.username||"Player";
 if(!myProfile.photoURL&&user.photoURL)myProfile.photoURL=user.photoURL;
 await update(ref(db,"profiles/"+user.uid),{displayName:myProfile.displayName,photoURL:myProfile.photoURL||""});
-showApp();renderMyProfile();listenRequests();listenFriends();listenInvites();openPage("home");
+showApp();renderMyProfile();listenRequests();listenFriends();openPage("home");
 }catch(e){console.error(e);showSetup();msg("setupMessage","Couldn't load profile. Check your database rules.")}
 });
 
@@ -319,7 +321,7 @@ updates["profiles/"+currentUser.uid]=profile;
 updates["usernameIndex/"+normalized]=currentUser.uid;
 await update(ref(db),updates);
 await updateProfile(currentUser,{displayName});
-myProfile=profile;showApp();renderMyProfile();listenRequests();listenFriends();listenInvites();openPage("home");
+myProfile=profile;showApp();renderMyProfile();listenRequests();listenFriends();openPage("home");
 }catch(e){msg("setupMessage","Couldn't create profile: "+e.message)}
 finally{$("createProfile").disabled=false}
 };
@@ -472,9 +474,27 @@ const name=document.createElement("strong");name.textContent=f.displayName||f.us
 const username=document.createElement("span");username.className="muted small";username.textContent="@"+f.username;
 info.append(name,username);
 const actions=document.createElement("div");actions.className="person-actions";
+listenMatchForFriend(uid);
+const match=matchForFriend(uid);
+if(!match){
 const challenge=document.createElement("button");challenge.className="primary";challenge.textContent="♟ Challenge";
 challenge.onclick=()=>challengeFriend(uid,f,challenge);
-actions.append(challenge);row.append(img,info,actions);list.append(row);
+actions.append(challenge);
+}else if(match.status==="active"){
+const resume=document.createElement("button");resume.className="primary";resume.textContent="♟ Resume match";
+resume.onclick=()=>{location.href=matchUrl(match.gameId)};
+actions.append(resume);
+}else if(match.requestedBy===currentUser.uid){
+const waiting=document.createElement("button");waiting.className="secondary";waiting.textContent="Waiting for accept…";waiting.disabled=true;
+const cancel=document.createElement("button");cancel.className="reject";cancel.textContent="Cancel";
+cancel.onclick=()=>closeMatch(uid,cancel,"cancel");
+actions.append(waiting,cancel);
+}else{
+const accept=document.createElement("button");accept.className="accept";accept.textContent="Accept match";
+accept.onclick=()=>acceptMatch(uid,accept);
+actions.append(accept);
+}
+row.append(img,info,actions);list.append(row);
 });
 }
 function renderSidebarFriends(){
@@ -494,65 +514,170 @@ $("requestCount").textContent=r;$("homeRequestCount").textContent=r;$("homeFrien
 $("sideRequestCount").textContent=r;$("sideRequestCount").classList.toggle("hidden",!r);
 }
 
-// CHALLENGE A FRIEND
-async function challengeFriend(uid,friend,button){
-button.disabled=true;
-try{
-const roomRef=push(ref(db,"games"));
-const roomId=roomRef.key;
-const room={
-roomId,whiteUid:currentUser.uid,blackUid:uid,
-whiteName:myProfile.displayName,blackName:friend.displayName||friend.username,
-fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-pgn:"",turn:"w",status:"waiting",createdAt:Date.now()
-};
-await set(roomRef,room);
-await set(ref(db,"gameInvites/"+uid+"/"+roomId),{
-roomId,fromUid:currentUser.uid,fromName:myProfile.displayName,
-fromUsername:myProfile.username,createdAt:Date.now()
-});
-location.href="game.html?room="+encodeURIComponent(roomId);
-}catch(e){alert("Couldn't send challenge: "+e.message);button.disabled=false}
+// MATCHES: one shared match state for each pair of players
+const BASE_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+let matchStates={},matchListeners={},matchSeen={};
+
+function pairKeyFor(uidA,uidB){return [uidA,uidB].sort().join("__")}
+function safeKey(s){return String(s).replace(/[.#$\[\]\/]/g,"-")}
+function gameIdFor(pairKey){return "m_"+safeKey(pairKey)}
+function matchUrl(gameId){return "game.html?room="+encodeURIComponent(gameId)}
+function opponentName(match){return match.whiteUid===currentUser.uid?match.blackName:match.whiteName}
+function matchForFriend(uid){
+const m=matchStates[uid];
+return m&&(m.status==="open"||m.status==="active")?m:null;
 }
 
-// GAME INVITATIONS
-function listenInvites(){
-stopInvites=onValue(ref(db,"gameInvites/"+currentUser.uid),s=>{
-incomingInvites=s.val()||{};renderInvites();
+// Watch the shared match node of one friend. Both players read the same node,
+// so both of them see one pending challenge only.
+function listenMatchForFriend(uid){
+if(!uid||matchListeners[uid])return;
+const pairKey=pairKeyFor(currentUser.uid,uid);
+matchListeners[uid]=onValue(ref(db,"matches/"+pairKey),s=>{
+const m=s.val();
+const prevStatus=matchSeen[uid]||null;
+const nowStatus=m?m.status:null;
+matchStates[uid]=m||null;
+matchSeen[uid]=nowStatus;
+renderFriends();renderMatches();
+if(nowStatus==="active"&&prevStatus==="open")location.href=matchUrl(m.gameId);
 });
 }
-function renderInvites(){
-const list=$("homeInvites");list.replaceChildren();
-const entries=Object.entries(incomingInvites);
-if(!entries.length){list.innerHTML='<div class="empty-state">No chess invitations yet.</div>';return}
-entries.forEach(([roomId,invite])=>{
+function stopMatchListeners(){
+Object.values(matchListeners).forEach(fn=>{if(fn)fn()});
+matchListeners={};matchStates={};matchSeen={};
+}
+
+async function challengeFriend(uid,friend,button){
+const name=friend.displayName||friend.username;
+msg("matchMessage","");
+const open=matchForFriend(uid);
+if(open&&open.status==="active"){location.href=matchUrl(open.gameId);return}
+if(open){
+msg("matchMessage",open.requestedBy===currentUser.uid
+?"You already sent "+name+" a challenge. Wait for the answer or cancel it."
+:name+" already sent you a challenge. Accept it or decline it instead of sending a new one.","error");
+return;
+}
+button.disabled=true;
+const pairKey=pairKeyFor(currentUser.uid,uid);
+const gameId=gameIdFor(pairKey);
+try{
+const result=await runTransaction(ref(db,"matches/"+pairKey),current=>{
+if(current&&(current.status==="open"||current.status==="active"))return;
+return {
+pairKey,gameId,status:"open",requestedBy:currentUser.uid,
+whiteUid:currentUser.uid,blackUid:uid,
+whiteName:myProfile.displayName,blackName:name,
+createdAt:Date.now(),updatedAt:Date.now()
+};
+},{applyLocally:false});
+const match=result.snapshot.val();
+if(!match)throw Error("The match state could not be read. Try again.");
+matchStates[uid]=match;matchSeen[uid]=null;
+renderFriends();renderMatches();
+if(match.status==="active"){location.href=matchUrl(match.gameId);return}
+if(match.requestedBy!==currentUser.uid){
+msg("matchMessage",name+" already sent you a challenge. Accept it or decline it instead of sending a new one.","error");
+return;
+}
+await set(ref(db,"games/"+gameId),{
+roomId:gameId,whiteUid:match.whiteUid,blackUid:match.blackUid,
+whiteName:match.whiteName,blackName:match.blackName,
+fen:BASE_FEN,pgn:"",turn:"w",status:"waiting",createdAt:Date.now()
+});
+msg("matchMessage","Challenge sent to "+name+". The match starts when they accept.","success");
+}catch(e){alert("Couldn't send challenge: "+e.message)}
+finally{button.disabled=false}
+}
+
+async function waitForGame(gameId){
+for(let i=0;i<12;i++){
+const snap=await get(ref(db,"games/"+gameId));
+if(snap.exists())return snap;
+await new Promise(r=>setTimeout(r,400));
+}
+return null;
+}
+
+async function acceptMatch(uid,button){
+if(button)button.disabled=true;
+const pairKey=pairKeyFor(currentUser.uid,uid);
+try{
+const snap=await get(ref(db,"matches/"+pairKey));
+const match=snap.val();
+if(!match)throw Error("This challenge no longer exists.");
+if(match.whiteUid!==currentUser.uid&&match.blackUid!==currentUser.uid)throw Error("You are not part of this match.");
+const gameSnap=await waitForGame(match.gameId);
+if(!gameSnap)throw Error("The match room is not ready. Try again.");
+if(match.status==="open"){
+await update(ref(db,"matches/"+pairKey),{status:"active",acceptedAt:Date.now(),updatedAt:Date.now()});
+await update(ref(db,"games/"+match.gameId),{status:"active",startedAt:Date.now()});
+}
+location.href=matchUrl(match.gameId);
+}catch(e){alert("Couldn't accept the match: "+e.message);if(button)button.disabled=false}
+}
+
+async function closeMatch(uid,button,action){
+if(button)button.disabled=true;
+const match=matchStates[uid];
+const pairKey=pairKeyFor(currentUser.uid,uid);
+try{
+const updates={};
+updates["matches/"+pairKey]=null;
+if(match&&match.gameId)updates["games/"+match.gameId]=null;
+await update(ref(db),updates);
+matchStates[uid]=null;matchSeen[uid]=null;
+renderFriends();renderMatches();
+msg("matchMessage",action==="cancel"?"Challenge cancelled.":"Challenge declined.","muted");
+}catch(e){alert("Couldn't close the match: "+e.message);if(button)button.disabled=false}
+}
+
+function renderMatches(){
+const invites=$("homeInvites");invites.replaceChildren();
+const list=$("homeMatches");list.replaceChildren();
+const all=Object.entries(matchStates).filter(([,m])=>m&&(m.status==="open"||m.status==="active"));
+const open=all.filter(([,m])=>m.status==="open");
+const active=all.filter(([,m])=>m.status==="active");
+
+if(!open.length){invites.innerHTML='<div class="empty-state">No chess invitations yet.</div>'}
+open.forEach(([uid,m])=>{
 const row=document.createElement("div");row.className="person";
 const info=document.createElement("div");info.className="person-info";
-const name=document.createElement("strong");name.textContent=invite.fromName+" challenged you!";
-const detail=document.createElement("span");detail.className="muted small";detail.textContent="Chess match invitation";
-info.append(name,detail);
+const name=document.createElement("strong");
+const detail=document.createElement("span");detail.className="muted small";
 const actions=document.createElement("div");actions.className="person-actions";
-const accept=document.createElement("button");accept.className="accept";accept.textContent="Accept";
-accept.onclick=()=>acceptInvite(roomId,accept);
-const decline=document.createElement("button");decline.className="reject";decline.textContent="Decline";
-decline.onclick=()=>declineInvite(roomId,decline);
-actions.append(accept,decline);row.append(info,actions);list.append(row);
+const other=opponentName(m)||"your friend";
+if(m.requestedBy===currentUser.uid){
+name.textContent="Waiting for "+other;
+detail.textContent="Challenge sent. The match starts when they accept.";
+const cancel=document.createElement("button");cancel.className="reject tiny";cancel.textContent="Cancel";
+cancel.onclick=()=>closeMatch(uid,cancel,"cancel");
+actions.append(cancel);
+}else{
+name.textContent=other+" challenged you!";
+detail.textContent="Accept to start the match now.";
+const accept=document.createElement("button");accept.className="accept tiny";accept.textContent="Accept";
+accept.onclick=()=>acceptMatch(uid,accept);
+const decline=document.createElement("button");decline.className="reject tiny";decline.textContent="Decline";
+decline.onclick=()=>closeMatch(uid,decline,"decline");
+actions.append(accept,decline);
+}
+info.append(name,detail);row.append(info,actions);invites.append(row);
 });
-}
-async function acceptInvite(roomId,b){
-b.disabled=true;
-try{
-const roomSnap=await get(ref(db,"games/"+roomId));
-if(!roomSnap.exists())throw Error("This game no longer exists.");
-await update(ref(db,"games/"+roomId),{status:"active",startedAt:Date.now()});
-await remove(ref(db,"gameInvites/"+currentUser.uid+"/"+roomId));
-location.href="game.html?room="+encodeURIComponent(roomId);
-}catch(e){alert("Couldn't join game: "+e.message);b.disabled=false}
-}
-async function declineInvite(roomId,b){
-b.disabled=true;
-try{await remove(ref(db,"gameInvites/"+currentUser.uid+"/"+roomId))}
-catch(e){alert(e.message);b.disabled=false}
+
+if(!active.length){list.innerHTML='<div class="empty-state">No open matches. Challenge a friend to start one.</div>'}
+active.forEach(([uid,m])=>{
+const row=document.createElement("div");row.className="person";
+const info=document.createElement("div");info.className="person-info";
+const name=document.createElement("strong");name.textContent="Match with "+(opponentName(m)||"your friend");
+const detail=document.createElement("span");detail.className="muted small";detail.textContent="In progress. Open this match to keep playing.";
+const actions=document.createElement("div");actions.className="person-actions";
+const resume=document.createElement("button");resume.className="primary tiny";resume.textContent="Open match";
+resume.onclick=()=>{location.href=matchUrl(m.gameId)};
+actions.append(resume);
+info.append(name,detail);row.append(info,actions);list.append(row);
+});
 }
 
 $("signOutButton").onclick=async()=>{stopListeners();await signOut(auth)};
